@@ -651,6 +651,26 @@ function renderDashboard(d) {
   S.pub.kecStat = statKecamatan(d);
   ['db-kel-kec', 'db-rat-kec'].forEach(function (id) { const v = $(id).value; isiOpsi($(id), d.kecamatan, '<option value="">Semua Kecamatan</option>'); $(id).value = v; });
   renderKecChart(); renderDbKel(); renderDbRat(); renderDbGerai();
+  renderUsahaLahanPublik(d);
+}
+// Ringkasan publik Data Usaha & Lahan Usulan (server hanya mengirim agregat; tanpa transaksi/simpanan per KKMP & pemilik lahan).
+function renderUsahaLahanPublik(d) {
+  const u = d.usaha || { kkmp: 0, anggota: 0, anggotaL: 0, anggotaP: 0, pengurus: 0, pengawas: 0, jenisTercatat: 0 };
+  $('db-ush-anggota').textContent = angka(u.anggota);
+  const pl = pct(u.anggotaL, u.anggotaL + u.anggotaP), pp = u.anggotaL + u.anggotaP ? Math.round((100 - pl) * 10) / 10 : 0;
+  isiProgres($('db-ush-bar-l'), pl); isiProgres($('db-ush-bar-p'), pp);
+  $('db-ush-l').textContent = angka(u.anggotaL); $('db-ush-p').textContent = angka(u.anggotaP);
+  $('db-ush-ket').textContent = u.kkmp ? 'Dari ' + angka(u.kkmp) + ' KKMP yang telah mendata keanggotaan · ' + persen(pl) + ' laki-laki, ' + persen(pp) + ' perempuan.' : 'Belum ada data keanggotaan.';
+  $('db-ush-pengurus').textContent = angka(u.pengurus); $('db-ush-pengawas').textContent = angka(u.pengawas); $('db-ush-jenis').textContent = angka(u.jenisTercatat);
+  const l = d.lahan || { gelombang: '', total: 0, air: 0, listrik: 0, internet: 0, daftar: [] };
+  $('db-lhn-judul').textContent = 'Lahan Usulan Gerai' + (l.gelombang ? ' Gelombang ' + l.gelombang : '');
+  $('db-lhn-total').textContent = angka(l.total);
+  $('db-lhn-air').textContent = angka(l.air); $('db-lhn-listrik').textContent = angka(l.listrik); $('db-lhn-internet').textContent = angka(l.internet);
+  $('db-lhn-body').innerHTML = (l.daftar || []).length ? l.daftar.map(function (r) {
+    const kurang = ['Air', 'Listrik', 'Internet'].filter(function (k) { return r[k] !== 'Ada'; });
+    const util = kurang.length ? '<span title="Belum tersedia: ' + esc(kurang.join(', ')) + '">' + lencana('Belum lengkap', 'ln-perhatian', 'warning') + '</span>' : lencana('Lengkap', 'ln-sukses', 'check_circle');
+    return '<tr><td class="sel-utama nowrap">' + esc(r.Kelurahan) + '</td><td class="nowrap">' + esc(r.Kecamatan) + '</td><td class="nowrap">' + (r.LuasLahan ? esc(r.LuasLahan) : '–') + '</td><td class="tc">' + util + '</td></tr>';
+  }).join('') : '<tr><td colspan="4" class="sel-kosong">Belum ada data lahan usulan.</td></tr>';
 }
 const METRIK = {
   kop: { label: 'Jumlah koperasi', nilai: function (p) { return p.kop; }, teks: function (p) { return angka(p.kop); }, kelas: '' },
@@ -1011,7 +1031,7 @@ function muatAdmin() {
     S.pilihan = d.pilihan; S.koperasi = d.koperasi; S.ringkasan = d.ringkasan;
     S.peran = d.pengguna.role; S.penggunaId = d.pengguna.id; S.instrumen = d.instrumenVerval; S.wilayah = d.wilayah || {};
     terapkanAksesMenu();
-    isiOpsi($('kop-filter-kec'), S.pilihan.Kecamatan, '<option value="">Semua Kecamatan</option>');
+    ['kop-filter-kec', 'ush-filter-kec', 'lhn-filter-kec'].forEach(function (id) { isiOpsi($(id), S.pilihan.Kecamatan, '<option value="">Semua Kecamatan</option>'); });
     isiOpsi($('kf-kec'), S.pilihan.Kecamatan, '<option value="" disabled selected>Pilih Kecamatan</option>');
     isiOpsi($('kb-filter-kategori'), S.pilihan.KategoriBerita, '<option value="">Semua Kategori</option>');
     isiOpsi($('bf-kategori'), S.pilihan.KategoriBerita);
@@ -1040,7 +1060,7 @@ function bukaAd(nama) {
   const pindah = S.adAktif && S.adAktif !== nama;
   S.adAktif = nama; window.scrollTo(0, 0);
   if (pindah) $('ad-main').focus({ preventScroll: true });
-  ({ ringkasan: muatRingkasan, koperasi: muatKop, rat: muatRat, gerai: muatGerai, berita: muatKb, pustaka: muatKp, konten: muatKonten, pesan: muatPesan,
+  ({ ringkasan: muatRingkasan, koperasi: muatKop, usaha: muatUsaha, lahan: muatLahan, rat: muatRat, gerai: muatGerai, berita: muatKb, pustaka: muatKp, konten: muatKonten, pesan: muatPesan,
     'verval-rekap': function () { muatRekapVerval(true); }, 'verval-daftar': function () { muatDaftarHal(true); }, 'verval-detail': muatDetailVerval,
     'verval-input': function () { const o = S.vfBuka || {}; S.vfBuka = null; bukaFormVerval(o); }, pengguna: function () { muatPengguna(true); } })[nama]();
 }
@@ -1354,7 +1374,7 @@ function simpanKop(e) {
     NomorSKAHU: $('kf-sk').value.trim(), TanggalSKAHU: $('kf-tgl-sk').value, StatusNPWP: $('kf-npwp').value, MemilikiAkun: $('kf-akun').value };
   const btn = $('kf-simpan'); sibuk(btn, true);
   panggil('simpanKoperasi', d).then(function (r) {
-    gantiBaris(S.ad, 'kop', r); muatUlangKoperasiRingkas(S.ad.kop); S.ad.rat = null; S.ad.gerai = null; tandaiBasi();
+    gantiBaris(S.ad, 'kop', r); muatUlangKoperasiRingkas(S.ad.kop); S.ad.rat = null; S.ad.gerai = null; S.ad.ush = null; S.ad.lhn = null; tandaiBasi();
     renderKop(); tutupDrawer(); toast(d.ID ? 'Data koperasi diperbarui.' : 'Koperasi baru ditambahkan.');
   }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
 }
@@ -1371,7 +1391,7 @@ function pasangEventKop() {
   $('kf-kel').addEventListener('change', function () { if (!$('kf-nama').value.trim() && this.value) $('kf-nama').value = 'KKMP ' + this.value; });
   ['kf-l', 'kf-p'].forEach(function (id) { $(id).addEventListener('input', hitungTotalKf); });
   ['kf-sk', 'kf-nib', 'kf-npwp', 'kf-akun'].forEach(function (id) { $(id).addEventListener('input', indikatorKf); $(id).addEventListener('change', indikatorKf); });
-  $('kop-impor').addEventListener('click', bukaImpor);
+  $('kop-impor').addEventListener('click', function () { bukaImpor('kop'); });
   $('im-tutup').addEventListener('click', tutupImpor); $('im-batal').addEventListener('click', tutupImpor);
   $('im-file').addEventListener('change', function () { if (this.files[0]) bacaFileImpor(this.files[0]); this.value = ''; });
   const drop = $('im-drop');
@@ -1379,7 +1399,12 @@ function pasangEventKop() {
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('seret'); }); });
   drop.addEventListener('drop', function (e) { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) bacaFileImpor(f); });
   $('im-konfirmasi').addEventListener('click', konfirmasiImpor);
-  $('im-lihat').addEventListener('click', function () { tutupImpor(); $('kop-filter-kec').value = ''; $('kop-cari').value = ''; S.st.kop.hal = 1; renderKop(); });
+  $('im-lihat').addEventListener('click', function () {
+    tutupImpor();
+    if (S.imp.jenis === 'usaha') { $('ush-filter-kec').value = ''; $('ush-cari').value = ''; S.st.ush.hal = 1; return renderUsaha(); }
+    if (S.imp.jenis === 'lahan') { $('lhn-filter-kec').value = ''; $('lhn-cari').value = ''; S.st.lhn.hal = 1; return renderLahan(); }
+    $('kop-filter-kec').value = ''; $('kop-cari').value = ''; S.st.kop.hal = 1; renderKop();
+  });
   $('im-laporan').addEventListener('click', unduhLaporanImpor);
 }
 
@@ -1421,9 +1446,15 @@ function lembarRekapKop(d) {
 S.imp = { baris: null, hasil: null, nama: '', sibuk: false };
 let fokusImpor = null;
 function langkahImpor(n) { [1, 2, 3].forEach(function (i) { $('im-l' + i).classList.toggle('aktif', i === n); $('im-l' + i).classList.toggle('selesai', i < n); if (i === n) $('im-l' + i).setAttribute('aria-current', 'step'); else $('im-l' + i).removeAttribute('aria-current'); }); }
-function bukaImpor() {
+let FORMAT_IMPOR_KOP = '';
+function bukaImpor(jenis) {
   fokusImpor = document.activeElement;
-  S.imp = { baris: null, hasil: null, nama: '', sibuk: false };
+  jenis = IMPOR_MODUL[jenis] ? jenis : 'kop';
+  S.imp = { baris: null, hasil: null, nama: '', sibuk: false, jenis: jenis };
+  if (!FORMAT_IMPOR_KOP) FORMAT_IMPOR_KOP = $('im-format').textContent;
+  $('im-eyebrow').textContent = jenis === 'kop' ? 'Data Koperasi' : IMPOR_MODUL[jenis].eyebrow;
+  $('im-format').textContent = jenis === 'kop' ? FORMAT_IMPOR_KOP : IMPOR_MODUL[jenis].format;
+  $('im-judul').textContent = 'Import Data Excel';
   $('im-tahap1').hidden = false; $('im-tahap2').hidden = true; $('im-konfirmasi').hidden = true; $('im-lihat').hidden = true; $('im-laporan').hidden = true;
   $('im-batal').textContent = 'Batal'; langkahImpor(1);
   $('modal-impor').hidden = false; setTimeout(function () { $('im-file').focus(); }, 40);
@@ -1498,11 +1529,13 @@ function bacaFileImpor(file) {
   if (file.size > 5 * 1048576) return toast('Ukuran file maksimal 5 MB.', true);
   S.imp.sibuk = true; S.imp.nama = file.name;
   $('im-drop').classList.add('memuat'); $('im-drop').setAttribute('aria-busy', 'true');
+  const jenis = S.imp.jenis || 'kop';
   XLSX_MINI.baca(file).then(function (h) {
-    const p = petakanImpor(h.grid);
+    const p = jenis === 'kop' ? petakanImpor(h.grid) : petakanImporModul(h.grid, jenis);
     if (!p.baris.length) throw new Error('Tidak ada baris data di bawah judul kolom.');
-    S.imp.baris = p.baris; S.imp.kolom = p;
-    return panggil('pratinjauImporKoperasi', { nama: file.name, baris: p.baris }).then(function (r) {
+    S.imp.baris = p.baris; S.imp.kolom = p; S.imp.gelombang = p.gelombang || '';
+    const muat = jenis === 'kop' ? { nama: file.name, baris: p.baris } : { jenis: jenis, nama: file.name, baris: p.baris, gelombang: S.imp.gelombang };
+    return panggil(jenis === 'kop' ? 'pratinjauImporKoperasi' : 'pratinjauImporModul', muat).then(function (r) {
       S.imp.hasil = r; tampilHasilImpor(r, false);
     });
   }).catch(function (err) { toast(err.message, true); })
@@ -1537,16 +1570,21 @@ function tampilHasilImpor(r, selesai) {
 function konfirmasiImpor() {
   if (!S.imp.baris) return;
   const btn = $('im-konfirmasi'); S.imp.sibuk = true; sibuk(btn, true, 'Menyimpan...'); $('im-batal').disabled = true;
-  panggil('imporKoperasi', { nama: S.imp.nama, baris: S.imp.baris }).then(function (r) {
+  const jenis = S.imp.jenis || 'kop';
+  const muat = jenis === 'kop' ? { nama: S.imp.nama, baris: S.imp.baris } : { jenis: jenis, nama: S.imp.nama, baris: S.imp.baris, gelombang: S.imp.gelombang };
+  panggil(jenis === 'kop' ? 'imporKoperasi' : 'imporModul', muat).then(function (r) {
     S.imp.hasil = r; tampilHasilImpor(r, true);
-    S.ad.kop = null; S.ad.rat = null; S.ad.gerai = null; tandaiBasi(); muatKop(true);
+    if (jenis === 'usaha') { S.ad.ush = null; tandaiBasi(); muatUsaha(true); }
+    else if (jenis === 'lahan') { S.ad.lhn = null; tandaiBasi(); muatLahan(true); }
+    else { S.ad.kop = null; S.ad.rat = null; S.ad.gerai = null; S.ad.ush = null; S.ad.lhn = null; tandaiBasi(); muatKop(true); }
     toast('Import selesai: ' + r.ringkas.baru + ' data baru, ' + r.ringkas.perbarui + ' diperbarui.');
   }).catch(function (err) { toast(err.message, true); })
     .then(function () { S.imp.sibuk = false; sibuk(btn, false); $('im-batal').disabled = false; });
 }
 function unduhLaporanImpor() {
   const r = S.imp.hasil; if (!r) return;
-  const baris = {}, judul = 'LAPORAN IMPORT DATA KOPERASI — ' + S.imp.nama;
+  const lap = S.imp.jenis && IMPOR_MODUL[S.imp.jenis] ? IMPOR_MODUL[S.imp.jenis].laporan : 'DATA KOPERASI';
+  const baris = {}, judul = 'LAPORAN IMPORT ' + lap + ' — ' + S.imp.nama;
   baris[1] = { tinggi: 20, sel: [{ k: 0, v: judul, s: 1 }] };
   baris[2] = { sel: [{ k: 0, v: (r.waktu ? 'Diimport: ' + r.waktu + ' WIT' : 'Pratinjau (belum disimpan)') + ' · Total ' + r.ringkas.total + ' · Baru ' + r.ringkas.baru + ' · Diperbarui ' + r.ringkas.perbarui + ' · Tidak berubah ' + r.ringkas.tetap + ' · Duplikat ' + r.ringkas.duplikat + ' · Gagal ' + r.ringkas.gagal, s: 8 }] };
   baris[4] = { tinggi: 20, sel: ['Baris File', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Status', 'Keterangan'].map(function (v, i) { return { k: i, v: v, s: 2 }; }) };
@@ -1554,7 +1592,7 @@ function unduhLaporanImpor() {
     const ket = x.pesan.concat(x.berubah && x.berubah.length ? ['Berubah: ' + x.berubah.join(', ')] : [], x.peringatan).join(' | ');
     baris[5 + i] = { sel: [{ k: 0, v: x.baris, t: 'n', s: 3 }, { k: 1, v: x.Kecamatan, s: 8 }, { k: 2, v: x.Kelurahan, s: 8 }, { k: 3, v: x.NamaKKMP, s: 8 }, { k: 4, v: (STATUS_IMPOR[x.status] || [x.status])[0], s: 3 }, { k: 5, v: ket || '-', s: 4 }] };
   });
-  unduhBlob(XLSX_MINI.buat([{ nama: 'Laporan Import', beku: 4, kolom: [10, 18, 20, 26, 16, 90], gabung: ['A1:F1', 'A2:F2'], baris: baris }]), 'LAPORAN_IMPORT_KOPERASI_' + (r.waktu || hariIni()).replace(/[: ]/g, '-') + '.xlsx');
+  unduhBlob(XLSX_MINI.buat([{ nama: 'Laporan Import', beku: 4, kolom: [10, 18, 20, 26, 16, 90], gabung: ['A1:F1', 'A2:F2'], baris: baris }]), 'LAPORAN_IMPORT_' + lap.replace(/\s+/g, '_') + '_' + (r.waktu || hariIni()).replace(/[: ]/g, '-') + '.xlsx');
 }
 // ===== AKHIR BLOK: M7_DATA_KOPERASI =====
 
@@ -1690,6 +1728,261 @@ function hapusGer(id) {
   });
 }
 // ===== AKHIR BLOK: M9_DATA_GERAI =====
+
+
+// ===== BLOK: M15_DATA_USAHA_DAN_LAHAN =====
+// Dua menu baru dengan pola yang sama seperti Data Koperasi (tabel, formulir laci, impor & ekspor Excel).
+// Hak akses diperiksa di server; Akses Monitoring hanya melihat & mengunduh.
+S.st.ush = { hal: 1, per: 10 }; S.st.lhn = { hal: 1, per: 10 };
+function rp(v) { return v === '' || v === undefined || v === null ? '<span class="teks-redup">–</span>' : angka(Number(v)); }
+function digit(v) { return String(v || '').replace(/\D/g, ''); }
+function ribuanInput(el) { const d = digit(el.value); el.value = d ? Number(d).toLocaleString('id-ID') : ''; }
+function isiRibuan(el, v) { el.value = v === '' || v === undefined || v === null ? '' : Number(v).toLocaleString('id-ID'); }
+function lnUtil(v) { return v === 'Ada' ? lencana('Ada', 'ln-sukses', 'check') : v === 'Tidak Ada' ? lencana('Tidak Ada', 'ln-bahaya', 'close') : '<span class="teks-redup">–</span>'; }
+function sum(rows, k) { return rows.reduce(function (s, r) { return s + (Number(r[k]) || 0); }, 0); }
+
+// ---------- Data Jenis Usaha ----------
+function muatUsaha(paksa) {
+  if (S.ad.ush && !paksa) return renderUsaha();
+  $('ush-body').innerHTML = '<tr><td colspan="15" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listUsaha').then(function (d) { S.ad.ush = d; renderUsaha(); }).catch(function (e) { gagalTabel('ush-body', 15, e); });
+}
+function renderUsaha() {
+  const semua = S.ad.ush || [], st = S.st.ush;
+  $('ush-terdaftar').textContent = 'Tercatat: ' + semua.length + ' KKMP';
+  $('ush-anggota').textContent = angka(sum(semua, 'AnggotaTotal')); $('ush-l').textContent = angka(sum(semua, 'AnggotaL')); $('ush-p').textContent = angka(sum(semua, 'AnggotaP'));
+  $('ush-pengurus').textContent = angka(sum(semua, 'JumlahPengurus')); $('ush-pengawas').textContent = angka(sum(semua, 'JumlahPengawas'));
+  const kec = $('ush-filter-kec').value, q = $('ush-cari').value.trim();
+  const rows = semua.filter(function (r) { return (!kec || r.Kecamatan === kec) && cocok(r, ['NamaKKMP', 'Kelurahan', 'Kecamatan', 'JenisUsaha'], q); });
+  batasHal(st, rows.length, st.per);
+  const awal = (st.hal - 1) * st.per;
+  $('ush-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
+    return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="nowrap">' + esc(r.Kecamatan) + '</td><td class="nowrap">' + esc(r.Kelurahan) + '</td>' +
+      '<td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '</td>' +
+      '<td class="sel-jenis">' + (r.JenisUsaha ? esc(r.JenisUsaha) : '<span class="teks-redup">Belum diisi</span>') + '</td>' +
+      '<td class="sel-rp">' + rp(r.RekapTransaksi) + '</td><td class="sel-rp">' + rp(r.SimpananPokok) + '</td><td class="sel-rp">' + rp(r.SimpananWajib) + '</td><td class="sel-rp"><b>' + rp(r.TotalSimpanan) + '</b></td>' +
+      '<td class="tc angka-sel">' + fmtRibu(r.AnggotaL) + '</td><td class="tc angka-sel">' + fmtRibu(r.AnggotaP) + '</td><td class="tc angka-sel"><b>' + fmtRibu(r.AnggotaTotal) + '</b></td>' +
+      '<td class="tc angka-sel">' + fmtRibu(r.JumlahPengurus) + '</td><td class="tc angka-sel">' + fmtRibu(r.JumlahPengawas) + '</td>' +
+      '<td class="tc kop-aksi-sel">' + (S.peran === 'Admin' ? tombolAksi('data-ubah-ush', 'data-hapus-ush', r.ID, 'data usaha ' + r.NamaKKMP) : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="15" class="sel-kosong">' + (semua.length ? 'Data usaha tidak ditemukan.' : 'Belum ada data usaha. Pilih "Import Data Excel" atau "Tambah Data Usaha".') + '</td></tr>';
+  $('ush-info').textContent = infoRentang(awal, st.per, rows.length, 'data');
+  paginasi('ush-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderUsaha(); });
+}
+// KKMP yang sudah memiliki data ditandai & tidak dapat dipilih lagi saat menambah (satu data usaha per KKMP).
+function tandaiKopTerpakai(sel, terpakai, kecuali) {
+  Array.prototype.forEach.call(sel.options, function (o) {
+    if (o.value && terpakai[o.value] && o.value !== kecuali) { o.disabled = true; o.textContent += ' — sudah tercatat'; }
+  });
+}
+function hitungTotalUf() {
+  const p = digit($('usf-pokok').value), w = digit($('usf-wajib').value), l = digit($('usf-l').value), pr = digit($('usf-p').value);
+  $('usf-simpanan').textContent = p === '' && w === '' ? '–' : angka((Number(p) || 0) + (Number(w) || 0));
+  $('usf-total').textContent = l === '' && pr === '' ? '–' : angka((Number(l) || 0) + (Number(pr) || 0));
+}
+function formUsaha(id) {
+  if (!S.koperasi.length) return toast('Tambahkan data koperasi terlebih dahulu.', true);
+  const r = id ? (S.ad.ush || []).filter(function (x) { return x.ID === id; })[0] : null;
+  $('usf-judul').textContent = r ? 'Ubah Data Usaha' : 'Tambah Data Usaha';
+  $('usf-id').value = r ? r.ID : '';
+  opsiKoperasi($('usf-kop'), r ? r.IDKoperasi : '');
+  const terpakai = {}; (S.ad.ush || []).forEach(function (x) { terpakai[x.IDKoperasi] = true; });
+  tandaiKopTerpakai($('usf-kop'), terpakai, r ? r.IDKoperasi : '');
+  $('usf-jenis').value = r ? r.JenisUsaha : '';
+  isiRibuan($('usf-transaksi'), r ? r.RekapTransaksi : ''); isiRibuan($('usf-pokok'), r ? r.SimpananPokok : ''); isiRibuan($('usf-wajib'), r ? r.SimpananWajib : '');
+  $('usf-l').value = r ? r.AnggotaL : ''; $('usf-p').value = r ? r.AnggotaP : '';
+  $('usf-pengurus').value = r ? r.JumlahPengurus : ''; $('usf-pengawas').value = r ? r.JumlahPengawas : '';
+  hitungTotalUf();
+  bukaDrawer('dr-usaha');
+}
+function simpanUsahaForm(e) {
+  e.preventDefault();
+  try { wajibIsi(['usf-kop']); } catch (err) { return toast(err.message, true); }
+  const d = { ID: $('usf-id').value, IDKoperasi: $('usf-kop').value, JenisUsaha: $('usf-jenis').value.trim(),
+    RekapTransaksi: digit($('usf-transaksi').value), SimpananPokok: digit($('usf-pokok').value), SimpananWajib: digit($('usf-wajib').value),
+    AnggotaL: digit($('usf-l').value), AnggotaP: digit($('usf-p').value), JumlahPengurus: digit($('usf-pengurus').value), JumlahPengawas: digit($('usf-pengawas').value) };
+  const btn = $('usf-simpan'); sibuk(btn, true);
+  panggil('simpanUsaha', d).then(function (r) { gantiBaris(S.ad, 'ush', r); tandaiBasi(); renderUsaha(); tutupDrawer(); toast(d.ID ? 'Data usaha diperbarui.' : 'Data usaha ditambahkan.'); })
+    .catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+function hapusUsahaData(id) {
+  const r = (S.ad.ush || []).filter(function (x) { return x.ID === id; })[0]; if (!r) return;
+  konfirmasi({ ikon: 'delete_forever', judul: 'Hapus Data Usaha?', teks: 'Data jenis usaha, simpanan, dan keanggotaan <b>' + esc(r.NamaKKMP) + '</b> akan dihapus permanen.' }).then(function (ok) {
+    if (!ok) return;
+    panggil('hapusUsaha', id).then(function () { S.ad.ush = S.ad.ush.filter(function (x) { return x.ID !== id; }); tandaiBasi(); renderUsaha(); toast('Data usaha dihapus.'); }).catch(function (err) { toast(err.message, true); });
+  });
+}
+function eksporUsahaXlsx(btn) {
+  sibuk(btn, true, 'Menyiapkan...');
+  panggil('eksporUsaha').then(function (d) {
+    const baris = {};
+    baris[2] = { tinggi: 17.5, sel: [{ k: 1, v: d.judul, s: 1 }] };
+    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Jenis Usaha/Gerai Tercatat', 'Rekap Transaksi (Rp)', 'Simpanan Pokok (Rp)', 'Simpanan Wajib (Rp)', 'Total Simpanan Pokok + Wajib (Rp)', 'Jumlah Anggota (orang)', '', '', 'Jumlah Pengurus (orang)', 'Jumlah Pengawas (orang)'];
+    const h2 = ['', '', '', '', '', '', '', '', '', 'Laki-Laki', 'Perempuan', 'Total', '', ''];
+    baris[4] = { tinggi: 30, sel: h1.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    baris[5] = { tinggi: 20, sel: h2.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    d.rows.forEach(function (r, i) {
+      const n = 6 + i, ada = function (a, b) { return r[a] !== '' || r[b] !== ''; };
+      baris[n] = { tinggi: 22, sel: [
+        { k: 1, v: i + 1, t: 'n', s: 3 }, { k: 2, v: r.Kecamatan, s: 8 }, { k: 3, v: r.Kelurahan, s: 8 }, { k: 4, v: r.NamaKKMP, s: 8 }, { k: 5, v: r.JenisUsaha, s: 4 },
+        { k: 6, v: r.RekapTransaksi, t: 'n', s: 5 }, { k: 7, v: r.SimpananPokok, t: 'n', s: 5 }, { k: 8, v: r.SimpananWajib, t: 'n', s: 5 },
+        { k: 9, v: r.TotalSimpanan, t: 'n', s: 5, f: ada('SimpananPokok', 'SimpananWajib') ? 'SUM(H' + n + ':I' + n + ')' : '' },
+        { k: 10, v: r.AnggotaL, t: 'n', s: 5 }, { k: 11, v: r.AnggotaP, t: 'n', s: 5 },
+        { k: 12, v: r.AnggotaTotal, t: 'n', s: 5, f: ada('AnggotaL', 'AnggotaP') ? 'SUM(K' + n + ':L' + n + ')' : '' },
+        { k: 13, v: r.JumlahPengurus, t: 'n', s: 5 }, { k: 14, v: r.JumlahPengawas, t: 'n', s: 5 }
+      ] };
+    });
+    const lembar = { nama: 'JENIS USAHA', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 34, 18, 18, 18, 20, 11.5, 11.5, 11.5, 14, 14],
+      gabung: ['B2:O2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:G5', 'H4:H5', 'I4:I5', 'J4:J5', 'K4:M4', 'N4:N5', 'O4:O5'], baris: baris };
+    unduhBlob(XLSX_MINI.buat([lembar]), d.nama);
+    toast('Data usaha ' + d.rows.length + ' KKMP diunduh (' + d.nama + ').');
+  }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+
+// ---------- Data Lahan Usulan ----------
+function muatLahan(paksa) {
+  if (S.ad.lhn && !paksa) return renderLahan();
+  $('lhn-body').innerHTML = '<tr><td colspan="11" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listLahan').then(function (d) { S.ad.lhn = d; isiGelombangLhn(); renderLahan(); }).catch(function (e) { gagalTabel('lhn-body', 11, e); });
+}
+function gelombangLhn() { return Array.from(new Set((S.ad.lhn || []).map(function (r) { return r.Gelombang; }).filter(String))).sort(function (a, b) { return b - a; }); }
+function isiGelombangLhn() {
+  const sel = $('lhn-filter-gel'), pilih = sel.value, g = gelombangLhn();
+  isiOpsi(sel, g.map(function (x) { return { v: x, l: 'Gelombang ' + x }; }), '<option value="">Semua Gelombang</option>');
+  sel.value = g.indexOf(pilih) > -1 ? pilih : '';
+}
+function renderLahan() {
+  const semua = S.ad.lhn || [], st = S.st.lhn;
+  const gel = $('lhn-filter-gel').value, kec = $('lhn-filter-kec').value, q = $('lhn-cari').value.trim();
+  const perGel = semua.filter(function (r) { return !gel || r.Gelombang === gel; });
+  $('lhn-terdaftar').textContent = (gel ? 'Gelombang ' + gel + ': ' : 'Usulan: ') + perGel.length + ' KKMP';
+  const ada = function (k) { return perGel.filter(function (r) { return r[k] === 'Ada'; }).length; };
+  $('lhn-total').textContent = angka(perGel.length); $('lhn-air').textContent = angka(ada('Air')); $('lhn-listrik').textContent = angka(ada('Listrik')); $('lhn-internet').textContent = angka(ada('Internet'));
+  $('lhn-lengkap').textContent = angka(perGel.filter(function (r) { return r.Air === 'Ada' && r.Listrik === 'Ada' && r.Internet === 'Ada'; }).length);
+  const rows = perGel.filter(function (r) { return (!kec || r.Kecamatan === kec) && cocok(r, ['NamaKKMP', 'Kelurahan', 'Kecamatan', 'PemilikLahan', 'LuasLahan'], q); });
+  batasHal(st, rows.length, st.per);
+  const awal = (st.hal - 1) * st.per;
+  $('lhn-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
+    return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="nowrap">' + esc(r.Kecamatan) + '</td><td class="nowrap">' + esc(r.Kelurahan) + '</td>' +
+      '<td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '</td><td class="tc">' + esc(r.Gelombang) + '</td>' +
+      '<td class="nowrap">' + (r.LuasLahan ? esc(r.LuasLahan) + (r.LuasM2 ? '<span class="sel-sub">± ' + angka(Number(r.LuasM2)) + ' m²</span>' : '') : '<span class="teks-redup">–</span>') + '</td>' +
+      '<td class="tc">' + lnUtil(r.Air) + '</td><td class="tc">' + lnUtil(r.Listrik) + '</td><td class="tc">' + lnUtil(r.Internet) + '</td>' +
+      '<td>' + (r.PemilikLahan ? esc(r.PemilikLahan) : '<span class="teks-redup">–</span>') + (r.Keterangan ? '<span class="sel-sub">' + esc(r.Keterangan) + '</span>' : '') + '</td>' +
+      '<td class="tc kop-aksi-sel">' + (S.peran === 'Admin' ? tombolAksi('data-ubah-lhn', 'data-hapus-lhn', r.ID, 'lahan usulan ' + r.NamaKKMP) : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="11" class="sel-kosong">' + (semua.length ? 'Data lahan usulan tidak ditemukan.' : 'Belum ada data lahan usulan. Pilih "Import Data Excel" atau "Tambah Lahan Usulan".') + '</td></tr>';
+  $('lhn-info').textContent = infoRentang(awal, st.per, rows.length, 'data');
+  paginasi('lhn-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderLahan(); });
+}
+function formLahan(id) {
+  if (!S.koperasi.length) return toast('Tambahkan data koperasi terlebih dahulu.', true);
+  const r = id ? (S.ad.lhn || []).filter(function (x) { return x.ID === id; })[0] : null;
+  $('lf-judul').textContent = r ? 'Ubah Lahan Usulan' : 'Tambah Lahan Usulan';
+  $('lf-id').value = r ? r.ID : '';
+  opsiKoperasi($('lf-kop'), r ? r.IDKoperasi : '');
+  $('lf-gel').value = r ? r.Gelombang : ($('lhn-filter-gel').value || gelombangLhn()[0] || '');
+  $('lf-luas').value = r ? r.LuasLahan : ''; $('lf-pemilik').value = r ? r.PemilikLahan : '';
+  $('lf-air').value = r && r.Air ? r.Air : 'Ada'; $('lf-listrik').value = r && r.Listrik ? r.Listrik : 'Ada'; $('lf-internet').value = r && r.Internet ? r.Internet : 'Ada';
+  $('lf-ket').value = r ? r.Keterangan : '';
+  bukaDrawer('dr-lahan');
+}
+function simpanLahanForm(e) {
+  e.preventDefault();
+  try { wajibIsi(['lf-kop', 'lf-gel']); } catch (err) { return toast(err.message, true); }
+  const d = { ID: $('lf-id').value, IDKoperasi: $('lf-kop').value, Gelombang: digit($('lf-gel').value), LuasLahan: $('lf-luas').value.trim(),
+    Air: $('lf-air').value, Listrik: $('lf-listrik').value, Internet: $('lf-internet').value, PemilikLahan: $('lf-pemilik').value.trim(), Keterangan: $('lf-ket').value.trim() };
+  if (!d.Gelombang) return toast('Gelombang harus berupa angka.', true);
+  const btn = $('lf-simpan'); sibuk(btn, true);
+  panggil('simpanLahan', d).then(function (r) { gantiBaris(S.ad, 'lhn', r); tandaiBasi(); isiGelombangLhn(); renderLahan(); tutupDrawer(); toast(d.ID ? 'Lahan usulan diperbarui.' : 'Lahan usulan ditambahkan.'); })
+    .catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+function hapusLahanData(id) {
+  const r = (S.ad.lhn || []).filter(function (x) { return x.ID === id; })[0]; if (!r) return;
+  konfirmasi({ ikon: 'delete_forever', judul: 'Hapus Lahan Usulan?', teks: 'Lahan usulan gelombang ' + esc(r.Gelombang) + ' untuk <b>' + esc(r.NamaKKMP) + '</b> akan dihapus permanen.' }).then(function (ok) {
+    if (!ok) return;
+    panggil('hapusLahan', id).then(function () { S.ad.lhn = S.ad.lhn.filter(function (x) { return x.ID !== id; }); tandaiBasi(); isiGelombangLhn(); renderLahan(); toast('Lahan usulan dihapus.'); }).catch(function (err) { toast(err.message, true); });
+  });
+}
+function eksporLahanXlsx(btn) {
+  sibuk(btn, true, 'Menyiapkan...');
+  const gel = $('lhn-filter-gel').value;
+  panggil('eksporLahan', gel).then(function (d) {
+    const banyakGel = !gel && new Set(d.rows.map(function (r) { return r.Gelombang; })).size > 1;
+    const baris = {}, akhir = banyakGel ? 'K' : 'J';
+    baris[2] = { tinggi: 17.5, sel: [{ k: 1, v: d.judul, s: 1 }] };
+    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Luas Lahan', 'Utilitas Dasar', '', '', 'Pemilik Lahan'].concat(banyakGel ? ['Gelombang'] : []);
+    const h2 = ['', '', '', '', '', 'Air', 'Listrik', 'Internet', ''].concat(banyakGel ? [''] : []);
+    baris[4] = { tinggi: 20, sel: h1.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    baris[5] = { tinggi: 20, sel: h2.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    d.rows.forEach(function (r, i) {
+      const sel = [{ k: 1, v: i + 1, t: 'n', s: 3 }, { k: 2, v: r.Kecamatan, s: 8 }, { k: 3, v: r.Kelurahan, s: 8 }, { k: 4, v: r.NamaKKMP, s: 8 }, { k: 5, v: r.LuasLahan, s: 3 },
+        { k: 6, v: r.Air, s: 3 }, { k: 7, v: r.Listrik, s: 3 }, { k: 8, v: r.Internet, s: 3 }, { k: 9, v: r.PemilikLahan, s: 4 }];
+      if (banyakGel) sel.push({ k: 10, v: r.Gelombang, t: 'n', s: 3 });
+      baris[6 + i] = { tinggi: 22, sel: sel };
+    });
+    const gabung = ['B2:' + akhir + '2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:I4', 'J4:J5'].concat(banyakGel ? ['K4:K5'] : []);
+    const lembar = { nama: 'LAHAN USULAN', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 18, 10, 10, 10, 30, 12], gabung: gabung, baris: baris };
+    unduhBlob(XLSX_MINI.buat([lembar]), d.nama);
+    toast('Data lahan usulan ' + d.rows.length + ' KKMP diunduh (' + d.nama + ').');
+  }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+
+// ---------- Impor Excel (memakai jendela Import yang sama dengan Data Koperasi) ----------
+const IMPOR_MODUL = {
+  usaha: {
+    eyebrow: 'Data Jenis Usaha', laporan: 'DATA USAHA',
+    format: 'Format mengikuti DATA JENIS USAHA KKMP (kolom No, Kecamatan, Kelurahan, Nama KKMP, Jenis Usaha/Gerai Tercatat, Rekap Transaksi, Simpanan Pokok, Simpanan Wajib, Jumlah Anggota Laki-Laki/Perempuan, Jumlah Pengurus, Jumlah Pengawas). Total dihitung otomatis. Maks 5 MB.',
+    peta: { jenisusahageraitercatat: 'JenisUsaha', jenisusahagerai: 'JenisUsaha', jenisusaha: 'JenisUsaha', jenisgerai: 'JenisUsaha',
+      rekaptransaksirp: 'RekapTransaksi', rekaptransaksi: 'RekapTransaksi', simpananpokokrp: 'SimpananPokok', simpananpokok: 'SimpananPokok',
+      simpananwajibrp: 'SimpananWajib', simpananwajib: 'SimpananWajib', lakilaki: 'AnggotaL', l: 'AnggotaL', anggotalakilaki: 'AnggotaL', perempuan: 'AnggotaP', p: 'AnggotaP', anggotaperempuan: 'AnggotaP',
+      jumlahpengurusorang: 'JumlahPengurus', jumlahpengurus: 'JumlahPengurus', pengurus: 'JumlahPengurus', jumlahpengawasorang: 'JumlahPengawas', jumlahpengawas: 'JumlahPengawas', pengawas: 'JumlahPengawas' },
+    label: { JenisUsaha: 'Jenis Usaha', RekapTransaksi: 'Rekap Transaksi', SimpananPokok: 'Simpanan Pokok', SimpananWajib: 'Simpanan Wajib', AnggotaL: 'Laki-Laki', AnggotaP: 'Perempuan', JumlahPengurus: 'Pengurus', JumlahPengawas: 'Pengawas' },
+    angka: ['RekapTransaksi', 'SimpananPokok', 'SimpananWajib', 'AnggotaL', 'AnggotaP', 'JumlahPengurus', 'JumlahPengawas']
+  },
+  lahan: {
+    eyebrow: 'Data Lahan Usulan', laporan: 'LAHAN USULAN',
+    format: 'Format mengikuti DATA LAHAN USULAN GELOMBANG … (kolom No, Kecamatan, Kelurahan, Nama KKMP, Luas Lahan, Utilitas Dasar Air/Listrik/Internet, Pemilik Lahan). Nomor gelombang dibaca dari judul file atau kolom Gelombang. Maks 5 MB.',
+    peta: { luaslahan: 'LuasLahan', luas: 'LuasLahan', air: 'Air', listrik: 'Listrik', internet: 'Internet', pemiliklahan: 'PemilikLahan', pemilik: 'PemilikLahan',
+      gelombang: 'Gelombang', keterangan: 'Keterangan' },
+    label: { LuasLahan: 'Luas Lahan', Air: 'Air', Listrik: 'Listrik', Internet: 'Internet', PemilikLahan: 'Pemilik Lahan', Gelombang: 'Gelombang', Keterangan: 'Keterangan' },
+    angka: ['Gelombang']
+  }
+};
+function petakanImporModul(grid, jenis) {
+  const cfg = IMPOR_MODUL[jenis], peta0 = Object.assign({ kecamatan: 'Kecamatan', kelurahan: 'Kelurahan', desakelurahan: 'Kelurahan', namakkmp: 'NamaKKMP', namakoperasi: 'NamaKKMP' }, cfg.peta);
+  const nomor = Object.keys(grid).map(Number).sort(function (a, b) { return a - b; });
+  let hr = -1, gelombang = '';
+  for (let i = 0; i < Math.min(nomor.length, 40) && hr < 0; i++) {
+    const g = grid[nomor[i]], lab = Object.keys(g).map(function (c) { return normKolom(g[c].v); });
+    if (lab.indexOf('kecamatan') > -1 && lab.indexOf('kelurahan') > -1) hr = nomor[i];
+    else Object.keys(g).forEach(function (c) { const m = /gelombang\s*(\d+)/i.exec(String(g[c].v)); if (m && !gelombang) gelombang = m[1]; });
+  }
+  if (hr < 0) throw new Error('Struktur kolom tidak dikenali: baris judul dengan kolom "Kecamatan" dan "Kelurahan" tidak ditemukan.');
+  const atas = grid[hr] || {}, bawah = grid[hr + 1] || {}, peta = {};
+  let pakaiBawah = false;
+  const kol = Object.keys(atas).concat(Object.keys(bawah)).map(Number).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+  kol.forEach(function (c) {
+    const b = bawah[c] ? normKolom(bawah[c].v) : '', a = atas[c] ? normKolom(atas[c].v) : '';
+    let f = '';
+    if (b && peta0[b]) { f = peta0[b]; pakaiBawah = true; } else if (a && peta0[a]) f = peta0[a];
+    if (f && Object.keys(peta).map(function (k) { return peta[k]; }).indexOf(f) === -1) peta[c] = f;
+  });
+  const ditemukan = Object.keys(peta).map(function (k) { return peta[k]; });
+  const mulai = pakaiBawah ? hr + 2 : hr + 1, baris = [];
+  nomor.filter(function (n) { return n >= mulai; }).forEach(function (n) {
+    const g = grid[n], o = { _baris: n };
+    Object.keys(peta).forEach(function (c) {
+      const f = peta[c], sel = g[c];
+      o[f] = !sel || sel.v === '' ? '' : (sel.n && cfg.angka.indexOf(f) > -1 ? String(Math.round(Number(sel.v))) : String(sel.v).trim());
+    });
+    if (!o.Kecamatan && !o.Kelurahan) return; // baris kosong / catatan kaki
+    baris.push(o);
+  });
+  const semuaLabel = Object.keys(cfg.label);
+  return { baris: baris, gelombang: gelombang,
+    kolom: ['Kecamatan', 'Kelurahan'].concat(ditemukan.indexOf('NamaKKMP') > -1 ? ['Nama KKMP'] : [], ditemukan.filter(function (k) { return cfg.label[k]; }).map(function (k) { return cfg.label[k]; })),
+    kurang: semuaLabel.filter(function (k) { return ditemukan.indexOf(k) === -1 && !(k === 'Gelombang' && gelombang) && k !== 'Keterangan'; }).map(function (k) { return cfg.label[k]; }) };
+}
+// ===== AKHIR BLOK: M15_DATA_USAHA_DAN_LAHAN =====
+
 
 
 // ===== BLOK: M10_KELOLA_BERITA =====
@@ -2183,7 +2476,7 @@ function tanyaAsisten(topik, teksPengguna) {
 // Semua data & foto diambil lewat API yang diperiksa sesinya di server. Menu yang disembunyikan di sini
 // hanya kenyamanan tampilan; pembatasan sebenarnya ada di backend (cekSesi per peran).
 const AKSES_AD = {
-  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'],
+  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], usaha: ['Admin', 'Akses Monitoring'], lahan: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'],
   'verval-rekap': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-daftar': ['Admin', 'Petugas Verval', 'Akses Monitoring'],
   'verval-detail': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-input': ['Admin', 'Petugas Verval']
 };
@@ -2198,8 +2491,8 @@ function terapkanAksesMenu() {
   });
   // Data Koperasi: Akses Monitoring hanya melihat & mengunduh (tanpa impor/tambah/ubah/hapus)
   const kelolaKop = S.peran === 'Admin';
-  ['kop-impor', 'kop-tambah'].forEach(function (id) { $(id).hidden = !kelolaKop; });
-  $('ad-koperasi').classList.toggle('baca-saja', !kelolaKop);
+  ['kop-impor', 'kop-tambah', 'ush-impor', 'ush-tambah', 'lhn-impor', 'lhn-tambah'].forEach(function (id) { $(id).hidden = !kelolaKop; });
+  ['ad-koperasi', 'ad-usaha', 'ad-lahan'].forEach(function (id) { $(id).classList.toggle('baca-saja', !kelolaKop); });
   document.querySelectorAll('[data-ad="verval-input"]').forEach(function (a) { if (!a.closest('#ad-nav')) a.hidden = !bolehAd('verval-input'); });
 }
 const KES_KELAS = { 'Layak Digunakan': ['ln-sukses', 'verified', 'kes-layak'], 'Layak Digunakan dengan Catatan': ['ln-perhatian', 'rule', 'kes-catatan'], 'Belum Layak': ['ln-bahaya', 'cancel', 'kes-belum'] };
@@ -3074,6 +3367,7 @@ function pasangEvent() {
     if (e.target.closest('[data-tutup]')) return tutupDrawer();
     const aksi = [
       ['data-ubah-kop', formKop], ['data-hapus-kop', hapusKop], ['data-ubah-rat', formRat], ['data-hapus-rat', hapusRat],
+      ['data-ubah-ush', formUsaha], ['data-hapus-ush', hapusUsahaData], ['data-ubah-lhn', formLahan], ['data-hapus-lhn', hapusLahanData],
       ['data-ubah-ger', formGerai], ['data-hapus-ger', hapusGer], ['data-ubah-kb', formKb], ['data-hapus-kb', hapusKb], ['data-salin-kb', salinTautanKb],
       ['data-ubah-kp', formKp], ['data-hapus-kp', hapusKp], ['data-ubah-sl', formSlider], ['data-hapus-sl', hapusSl],
       ['data-ubah-ig', formIg], ['data-hapus-ig', hapusIg], ['data-ps', pilihPesan]
@@ -3160,6 +3454,20 @@ function pasangEvent() {
   $('rk-muat').addEventListener('click', function () { muatRingkasan(true); });
 
   $('kop-tambah').addEventListener('click', function () { formKop(''); });
+  $('ush-tambah').addEventListener('click', function () { formUsaha(''); });
+  $('ush-impor').addEventListener('click', function () { bukaImpor('usaha'); });
+  $('ush-ekspor').addEventListener('click', function () { eksporUsahaXlsx(this); });
+  $('ush-filter-kec').addEventListener('change', function () { S.st.ush.hal = 1; renderUsaha(); });
+  $('ush-cari').addEventListener('input', tunda(function () { S.st.ush.hal = 1; renderUsaha(); }));
+  $('form-usaha').addEventListener('submit', simpanUsahaForm);
+  document.querySelectorAll('.usf-rp').forEach(function (el) { el.addEventListener('input', function () { ribuanInput(el); hitungTotalUf(); }); });
+  ['usf-l', 'usf-p'].forEach(function (id) { $(id).addEventListener('input', hitungTotalUf); });
+  $('lhn-tambah').addEventListener('click', function () { formLahan(''); });
+  $('lhn-impor').addEventListener('click', function () { bukaImpor('lahan'); });
+  $('lhn-ekspor').addEventListener('click', function () { eksporLahanXlsx(this); });
+  ['lhn-filter-gel', 'lhn-filter-kec'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.lhn.hal = 1; renderLahan(); }); });
+  $('lhn-cari').addEventListener('input', tunda(function () { S.st.lhn.hal = 1; renderLahan(); }));
+  $('form-lahan').addEventListener('submit', simpanLahanForm);
   $('kop-filter-kec').addEventListener('change', function () { S.st.kop.hal = 1; renderKop(); });
   $('kop-cari').addEventListener('input', tunda(function () { S.st.kop.hal = 1; renderKop(); }));
   $('form-koperasi').addEventListener('submit', simpanKop);
@@ -3247,7 +3555,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.11.26-1';
+const VERSI_UI = '2026.12.03-1';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }

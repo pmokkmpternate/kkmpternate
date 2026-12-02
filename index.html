@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.11.26-1">
+  <meta name="kkmp-versi" content="2026.12.03-1">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.11.26-1">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.03-1">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -316,6 +316,44 @@
               <div class="mini-stat"><span class="ik" aria-hidden="true">share_location</span><div><b id="db-lahan">0</b><span>Lahan terverifikasi</span></div></div>
               <div class="mini-stat"><span class="ik" aria-hidden="true">fact_check</span><div><b id="db-verval">0</b><span>Sudah Verval</span></div></div>
               <div class="mini-stat"><span class="ik" aria-hidden="true">cloud_done</span><div><b id="db-simkopdes">0</b><span>Lapor SIMKOPDES</span></div></div>
+            </div>
+          </article>
+
+          <article class="kartu k-6">
+            <div class="kartu-head">
+              <div><h2 class="h-kartu">Keanggotaan Koperasi</h2><p class="teks-redup">Jumlah anggota, pengurus, dan pengawas KKMP yang telah tercatat.</p></div>
+              <div class="angka-sedang"><span id="db-ush-anggota">0</span><small>anggota</small></div>
+            </div>
+            <div class="gerai-blok">
+              <div class="bar-lp" role="presentation"><span class="bar-lp-l" id="db-ush-bar-l"></span><span class="bar-lp-p" id="db-ush-bar-p"></span></div>
+              <p class="teks-kecil teks-redup" id="db-ush-ket">Belum ada data keanggotaan.</p>
+            </div>
+            <ul class="legenda legenda-baris">
+              <li><span class="leg-titik lt-biru" aria-hidden="true"></span><span>Laki-laki</span><b id="db-ush-l">0</b></li>
+              <li><span class="leg-titik lt-merah" aria-hidden="true"></span><span>Perempuan</span><b id="db-ush-p">0</b></li>
+            </ul>
+            <div class="mini-stat-baris mini-stat-3">
+              <div class="mini-stat"><span class="ik" aria-hidden="true">manage_accounts</span><div><b id="db-ush-pengurus">0</b><span>Pengurus</span></div></div>
+              <div class="mini-stat"><span class="ik" aria-hidden="true">verified_user</span><div><b id="db-ush-pengawas">0</b><span>Pengawas</span></div></div>
+              <div class="mini-stat"><span class="ik" aria-hidden="true">storefront</span><div><b id="db-ush-jenis">0</b><span>Jenis usaha tercatat</span></div></div>
+            </div>
+          </article>
+
+          <article class="kartu k-6">
+            <div class="kartu-head">
+              <div><h2 class="h-kartu" id="db-lhn-judul">Lahan Usulan Gerai</h2><p class="teks-redup">Lahan usulan pembangunan gerai KKMP beserta ketersediaan utilitas dasar.</p></div>
+              <div class="angka-sedang"><span id="db-lhn-total">0</span><small>usulan</small></div>
+            </div>
+            <div class="mini-stat-baris mini-stat-3 db-lhn-util">
+              <div class="mini-stat"><span class="ik" aria-hidden="true">public</span><div><b id="db-lhn-air">0</b><span>Tersedia air</span></div></div>
+              <div class="mini-stat"><span class="ik" aria-hidden="true">lightbulb</span><div><b id="db-lhn-listrik">0</b><span>Tersedia listrik</span></div></div>
+              <div class="mini-stat"><span class="ik" aria-hidden="true">hub</span><div><b id="db-lhn-internet">0</b><span>Tersedia internet</span></div></div>
+            </div>
+            <div class="tabel-wadah db-lhn-wadah" tabindex="0" role="region" aria-label="Daftar lahan usulan">
+              <table class="tabel">
+                <thead><tr><th scope="col">Kelurahan</th><th scope="col">Kecamatan</th><th scope="col">Luas Lahan</th><th scope="col" class="tc">Utilitas</th></tr></thead>
+                <tbody id="db-lhn-body"><tr><td colspan="4" class="sel-memuat">Memuat data...</td></tr></tbody>
+              </table>
             </div>
           </article>
 
@@ -733,6 +771,8 @@
       <a class="ad-nav-link" href="#" data-ad="koperasi"><span class="ik" aria-hidden="true">store</span><span>Data Koperasi</span></a>
       <a class="ad-nav-link" href="#" data-ad="rat"><span class="ik" aria-hidden="true">groups</span><span>Data RAT</span></a>
       <a class="ad-nav-link" href="#" data-ad="gerai"><span class="ik" aria-hidden="true">apartment</span><span>Data Gedung Gerai</span></a>
+      <a class="ad-nav-link" href="#" data-ad="usaha"><span class="ik" aria-hidden="true">storefront</span><span>Data Jenis Usaha</span></a>
+      <a class="ad-nav-link" href="#" data-ad="lahan"><span class="ik" aria-hidden="true">location_on</span><span>Data Lahan Usulan</span></a>
       <span class="ad-menu-label ad-menu-ungu">Hasil Verval <span class="ik ik-16" aria-hidden="true">lock</span><span class="sr">(privat)</span></span>
       <a class="ad-nav-link" href="#" data-ad="verval-input"><span class="ik" aria-hidden="true">add_task</span><span>Input Hasil Verval</span></a>
       <a class="ad-nav-link" href="#" data-ad="verval-rekap"><span class="ik" aria-hidden="true">analytics</span><span>Rekapitulasi Hasil Verval</span></a>
@@ -905,6 +945,73 @@
       </div>
     </section>
     <!-- ===== AKHIR BLOK: M9_DATA_GERAI ===== -->
+
+    <!-- ===== BLOK: M15_DATA_USAHA ===== -->
+    <section class="ad-hal" id="ad-usaha" data-adhal="usaha" aria-labelledby="h-ush" hidden>
+      <header class="judul-hal judul-hal-tumpuk">
+        <div><span class="eyebrow">Usaha &amp; Keanggotaan</span><h1 class="h-hal" id="h-ush">Data Jenis Usaha KKMP</h1><p class="lead">Jenis usaha/gerai, rekap transaksi, simpanan, serta jumlah anggota, pengurus, dan pengawas Koperasi Kelurahan Merah Putih.</p></div>
+        <div class="judul-hal-aksi kop-aksi"><span class="lencana ln-info kop-terdaftar"><span class="ik" aria-hidden="true">verified</span><span id="ush-terdaftar">Tercatat: 0 KKMP</span></span>
+          <button class="btn btn-sekunder" id="ush-impor" type="button"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>Import Data Excel</span></button>
+          <button class="btn btn-utama" id="ush-tambah" type="button"><span class="ik" aria-hidden="true">add</span><span>Tambah Data Usaha</span></button></div>
+      </header>
+      <div class="bento">
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Total Anggota</span><span class="stat-angka" id="ush-anggota">0</span></div>
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Anggota Laki-laki</span><span class="stat-angka" id="ush-l">0</span></div>
+        <div class="kartu stat stat-ringkas k-3"><span class="stat-label">Anggota Perempuan</span><span class="stat-angka" id="ush-p">0</span></div>
+        <div class="kartu stat stat-ringkas k-3"><span class="stat-label">Jumlah Pengurus</span><span class="stat-angka" id="ush-pengurus">0</span></div>
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Jumlah Pengawas</span><span class="stat-angka" id="ush-pengawas">0</span></div>
+      </div>
+      <div class="kartu kartu-tabel">
+        <div class="toolbar">
+          <div class="medan medan-kecil"><label class="sr" for="ush-filter-kec">Filter kecamatan</label><select class="input" id="ush-filter-kec"><option value="">Semua Kecamatan</option></select></div>
+          <div class="medan medan-cari"><label class="sr" for="ush-cari">Cari KKMP, kelurahan, atau jenis usaha</label><span class="ik medan-ikon" aria-hidden="true">search</span><input class="input" id="ush-cari" type="search" placeholder="Cari KKMP, kelurahan, atau jenis usaha..."></div>
+          <button class="btn btn-navy btn-ekspor-kop" id="ush-ekspor" type="button"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Ekspor Data (Excel)</span></button>
+        </div>
+        <div class="tabel-wadah" tabindex="0" role="region" aria-label="Tabel data jenis usaha">
+          <table class="tabel">
+            <thead><tr><th scope="col" class="tc">No</th><th scope="col">Kecamatan</th><th scope="col">Kelurahan</th><th scope="col">Nama KKMP</th><th scope="col">Jenis Usaha/Gerai</th><th scope="col" class="tc">Rekap Transaksi (Rp)</th><th scope="col" class="tc">Simpanan Pokok (Rp)</th><th scope="col" class="tc">Simpanan Wajib (Rp)</th><th scope="col" class="tc">Total Simpanan (Rp)</th><th scope="col" class="tc">Laki-Laki</th><th scope="col" class="tc">Perempuan</th><th scope="col" class="tc">Total Anggota</th><th scope="col" class="tc">Pengurus</th><th scope="col" class="tc">Pengawas</th><th scope="col" class="tc">Aksi</th></tr></thead>
+            <tbody id="ush-body"><tr><td colspan="15" class="sel-memuat">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tabel-kaki"><span class="teks-kecil teks-redup" id="ush-info"></span><nav class="pag" id="ush-pag" aria-label="Halaman data jenis usaha"></nav></div>
+      </div>
+    </section>
+    <!-- ===== AKHIR BLOK: M15_DATA_USAHA ===== -->
+
+
+    <!-- ===== BLOK: M16_LAHAN_USULAN ===== -->
+    <section class="ad-hal" id="ad-lahan" data-adhal="lahan" aria-labelledby="h-lhn" hidden>
+      <header class="judul-hal judul-hal-tumpuk">
+        <div><span class="eyebrow">Usulan Pembangunan Gerai</span><h1 class="h-hal" id="h-lhn">Data Lahan Usulan</h1><p class="lead">Lahan usulan pembangunan gerai KKMP per gelombang, lengkap dengan luas, utilitas dasar, dan pemilik lahan.</p></div>
+        <div class="judul-hal-aksi kop-aksi"><span class="lencana ln-info kop-terdaftar"><span class="ik" aria-hidden="true">verified</span><span id="lhn-terdaftar">Usulan: 0 KKMP</span></span>
+          <button class="btn btn-sekunder" id="lhn-impor" type="button"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>Import Data Excel</span></button>
+          <button class="btn btn-utama" id="lhn-tambah" type="button"><span class="ik" aria-hidden="true">add</span><span>Tambah Lahan Usulan</span></button></div>
+      </header>
+      <div class="bento">
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Total Usulan</span><span class="stat-angka" id="lhn-total">0</span></div>
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Tersedia Air</span><span class="stat-angka" id="lhn-air">0</span></div>
+        <div class="kartu stat stat-ringkas k-3"><span class="stat-label">Tersedia Listrik</span><span class="stat-angka" id="lhn-listrik">0</span></div>
+        <div class="kartu stat stat-ringkas k-3"><span class="stat-label">Tersedia Internet</span><span class="stat-angka" id="lhn-internet">0</span></div>
+        <div class="kartu stat stat-ringkas k-2"><span class="stat-label">Utilitas Lengkap</span><span class="stat-angka" id="lhn-lengkap">0</span></div>
+      </div>
+      <div class="kartu kartu-tabel">
+        <div class="toolbar">
+          <div class="medan medan-kecil"><label class="sr" for="lhn-filter-gel">Filter gelombang</label><select class="input" id="lhn-filter-gel"><option value="">Semua Gelombang</option></select></div>
+          <div class="medan medan-kecil"><label class="sr" for="lhn-filter-kec">Filter kecamatan</label><select class="input" id="lhn-filter-kec"><option value="">Semua Kecamatan</option></select></div>
+          <div class="medan medan-cari"><label class="sr" for="lhn-cari">Cari KKMP, kelurahan, atau pemilik lahan</label><span class="ik medan-ikon" aria-hidden="true">search</span><input class="input" id="lhn-cari" type="search" placeholder="Cari KKMP, kelurahan, atau pemilik lahan..."></div>
+          <button class="btn btn-navy btn-ekspor-kop" id="lhn-ekspor" type="button"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Ekspor Data (Excel)</span></button>
+        </div>
+        <div class="tabel-wadah" tabindex="0" role="region" aria-label="Tabel data lahan usulan">
+          <table class="tabel">
+            <thead><tr><th scope="col" class="tc">No</th><th scope="col">Kecamatan</th><th scope="col">Kelurahan</th><th scope="col">Nama KKMP</th><th scope="col" class="tc">Gelombang</th><th scope="col">Luas Lahan</th><th scope="col" class="tc">Air</th><th scope="col" class="tc">Listrik</th><th scope="col" class="tc">Internet</th><th scope="col">Pemilik Lahan</th><th scope="col" class="tc">Aksi</th></tr></thead>
+            <tbody id="lhn-body"><tr><td colspan="11" class="sel-memuat">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tabel-kaki"><span class="teks-kecil teks-redup" id="lhn-info"></span><nav class="pag" id="lhn-pag" aria-label="Halaman data lahan usulan"></nav></div>
+      </div>
+    </section>
+    <!-- ===== AKHIR BLOK: M16_LAHAN_USULAN ===== -->
+
 
 
     <!-- ===== BLOK: M14_HASIL_VERVAL (PRIVAT) ===== -->
@@ -1362,6 +1469,74 @@
   </aside>
   <!-- ===== AKHIR BLOK: DRAWER_RAT ===== -->
 
+  <!-- ===== BLOK: DRAWER_USAHA ===== -->
+  <aside class="drawer" id="dr-usaha" role="dialog" aria-modal="true" aria-labelledby="usf-judul" hidden>
+    <div class="drawer-head"><div><span class="eyebrow">Formulir</span><h2 class="h-kartu" id="usf-judul">Tambah Data Usaha</h2></div>
+      <button class="btn btn-ikon btn-hantu" type="button" data-tutup aria-label="Tutup formulir"><span class="ik" aria-hidden="true">close</span></button></div>
+    <form class="drawer-body" id="form-usaha" novalidate>
+      <input type="hidden" id="usf-id">
+      <fieldset class="kf-grup">
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">A</span>Koperasi &amp; Usaha</legend>
+        <div class="medan"><label class="label" for="usf-kop">Koperasi <abbr title="wajib">*</abbr></label><select class="input" id="usf-kop" required></select></div>
+        <div class="medan"><label class="label" for="usf-jenis">Jenis usaha/gerai tercatat</label><textarea class="input" id="usf-jenis" rows="2" maxlength="300" placeholder="Contoh: Sembako, Apotek Desa, Klinik Desa, Simpan Pinjam"></textarea></div>
+      </fieldset>
+      <fieldset class="kf-grup">
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">B</span>Transaksi &amp; Simpanan (Rp)</legend>
+        <div class="medan"><label class="label" for="usf-transaksi">Rekap transaksi</label><input class="input usf-rp" id="usf-transaksi" type="text" inputmode="numeric" maxlength="20" placeholder="0" autocomplete="off"></div>
+        <div class="kf-penduduk">
+          <div class="medan"><label class="label" for="usf-pokok">Simpanan pokok</label><input class="input usf-rp" id="usf-pokok" type="text" inputmode="numeric" maxlength="20" placeholder="0" autocomplete="off"></div>
+          <div class="medan"><label class="label" for="usf-wajib">Simpanan wajib</label><input class="input usf-rp" id="usf-wajib" type="text" inputmode="numeric" maxlength="20" placeholder="0" autocomplete="off"></div>
+          <div class="medan"><span class="label" id="usf-simpanan-label">Total</span><output class="input kf-total" id="usf-simpanan" aria-labelledby="usf-simpanan-label" for="usf-pokok usf-wajib">–</output></div>
+        </div>
+        <p class="bantuan">Total simpanan dihitung otomatis dari Simpanan Pokok + Simpanan Wajib.</p>
+      </fieldset>
+      <fieldset class="kf-grup">
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">C</span>Anggota, Pengurus &amp; Pengawas</legend>
+        <div class="kf-penduduk">
+          <div class="medan"><label class="label" for="usf-l">Laki-laki</label><input class="input tc" id="usf-l" type="text" inputmode="numeric" maxlength="7" placeholder="0"></div>
+          <div class="medan"><label class="label" for="usf-p">Perempuan</label><input class="input tc" id="usf-p" type="text" inputmode="numeric" maxlength="7" placeholder="0"></div>
+          <div class="medan"><span class="label" id="usf-total-label">Total</span><output class="input kf-total" id="usf-total" aria-labelledby="usf-total-label" for="usf-l usf-p">–</output></div>
+        </div>
+        <p class="bantuan">Total anggota dihitung otomatis dari jumlah Laki-laki + Perempuan.</p>
+        <div class="form-grid">
+          <div class="medan"><label class="label" for="usf-pengurus">Jumlah pengurus</label><input class="input tc" id="usf-pengurus" type="text" inputmode="numeric" maxlength="4" placeholder="0"></div>
+          <div class="medan"><label class="label" for="usf-pengawas">Jumlah pengawas</label><input class="input tc" id="usf-pengawas" type="text" inputmode="numeric" maxlength="4" placeholder="0"></div>
+        </div>
+      </fieldset>
+    </form>
+    <div class="drawer-foot"><button class="btn btn-sekunder" type="button" data-tutup>Batal</button><button class="btn btn-utama" type="submit" form="form-usaha" id="usf-simpan"><span class="ik" aria-hidden="true">save</span><span>Simpan</span></button></div>
+  </aside>
+  <!-- ===== AKHIR BLOK: DRAWER_USAHA ===== -->
+
+  <!-- ===== BLOK: DRAWER_LAHAN ===== -->
+  <aside class="drawer" id="dr-lahan" role="dialog" aria-modal="true" aria-labelledby="lf-judul" hidden>
+    <div class="drawer-head"><div><span class="eyebrow">Formulir</span><h2 class="h-kartu" id="lf-judul">Tambah Lahan Usulan</h2></div>
+      <button class="btn btn-ikon btn-hantu" type="button" data-tutup aria-label="Tutup formulir"><span class="ik" aria-hidden="true">close</span></button></div>
+    <form class="drawer-body" id="form-lahan" novalidate>
+      <input type="hidden" id="lf-id">
+      <fieldset class="kf-grup">
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">A</span>Koperasi &amp; Lahan</legend>
+        <div class="medan"><label class="label" for="lf-kop">Koperasi <abbr title="wajib">*</abbr></label><select class="input" id="lf-kop" required></select></div>
+        <div class="form-grid">
+          <div class="medan"><label class="label" for="lf-gel">Gelombang <abbr title="wajib">*</abbr></label><input class="input" id="lf-gel" type="text" inputmode="numeric" maxlength="2" placeholder="5" required></div>
+          <div class="medan"><label class="label" for="lf-luas">Luas lahan</label><input class="input" id="lf-luas" type="text" maxlength="60" placeholder="Contoh: 40 x 30 Meter" aria-describedby="lf-luas-bantu"><span class="bantuan" id="lf-luas-bantu">Tulis panjang × lebar, mis. 40 x 30 Meter.</span></div>
+        </div>
+        <div class="medan"><label class="label" for="lf-pemilik">Pemilik lahan</label><input class="input" id="lf-pemilik" type="text" maxlength="150" placeholder="Contoh: Pemkot Ternate"></div>
+      </fieldset>
+      <fieldset class="kf-grup">
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">B</span>Utilitas Dasar</legend>
+        <div class="kf-penduduk">
+          <div class="medan"><label class="label" for="lf-air">Air</label><select class="input" id="lf-air"><option value="Ada">Ada</option><option value="Tidak Ada">Tidak Ada</option></select></div>
+          <div class="medan"><label class="label" for="lf-listrik">Listrik</label><select class="input" id="lf-listrik"><option value="Ada">Ada</option><option value="Tidak Ada">Tidak Ada</option></select></div>
+          <div class="medan"><label class="label" for="lf-internet">Internet</label><select class="input" id="lf-internet"><option value="Ada">Ada</option><option value="Tidak Ada">Tidak Ada</option></select></div>
+        </div>
+        <div class="medan"><label class="label" for="lf-ket">Keterangan</label><textarea class="input" id="lf-ket" rows="2" maxlength="300"></textarea></div>
+      </fieldset>
+    </form>
+    <div class="drawer-foot"><button class="btn btn-sekunder" type="button" data-tutup>Batal</button><button class="btn btn-utama" type="submit" form="form-lahan" id="lf-simpan"><span class="ik" aria-hidden="true">save</span><span>Simpan</span></button></div>
+  </aside>
+  <!-- ===== AKHIR BLOK: DRAWER_LAHAN ===== -->
+
   <!-- ===== BLOK: DRAWER_GERAI ===== -->
   <aside class="drawer drawer-lebar" id="dr-gerai" role="dialog" aria-modal="true" aria-labelledby="dr-ger-judul" hidden>
     <div class="drawer-head"><div><span class="eyebrow">Formulir</span><h2 class="h-kartu" id="dr-ger-judul">Tambah / Ubah Data Gedung Gerai</h2></div>
@@ -1586,7 +1761,7 @@
 <!-- ===== BLOK: MODAL_IMPOR_KOPERASI ===== -->
 <div class="modal-latar" id="modal-impor" hidden>
   <div class="modal modal-impor" role="dialog" aria-modal="true" aria-labelledby="im-judul">
-    <div class="modal-head"><div><span class="eyebrow">Data Koperasi</span><h2 class="h-kartu" id="im-judul">Import Data Excel</h2></div>
+    <div class="modal-head"><div><span class="eyebrow" id="im-eyebrow">Data Koperasi</span><h2 class="h-kartu" id="im-judul">Import Data Excel</h2></div>
       <button class="btn btn-ikon btn-hantu" id="im-tutup" type="button" aria-label="Tutup"><span class="ik" aria-hidden="true">close</span></button></div>
     <ol class="im-langkah" aria-label="Tahapan impor">
       <li id="im-l1" class="aktif">Pilih file</li><li id="im-l2">Pratinjau &amp; validasi</li><li id="im-l3">Hasil</li>
@@ -1595,7 +1770,7 @@
       <label class="im-drop" id="im-drop" for="im-file">
         <span class="im-drop-ikon" aria-hidden="true"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></span>
         <b>Pilih atau seret file .xlsx ke sini</b>
-        <span class="teks-redup teks-kecil">Format mengikuti REKAP DATA LEGALITAS DAN IDENTITAS KKMP (kolom No, Kecamatan, Kelurahan, Nama KKMP, Alamat, Jumlah Penduduk Laki-Laki/Perempuan/Total, NIKOP, NIB, Nomor SK, Tanggal SK). Maks 5 MB.</span>
+        <span class="teks-redup teks-kecil" id="im-format">Format mengikuti REKAP DATA LEGALITAS DAN IDENTITAS KKMP (kolom No, Kecamatan, Kelurahan, Nama KKMP, Alamat, Jumlah Penduduk Laki-Laki/Perempuan/Total, NIKOP, NIB, Nomor SK, Tanggal SK). Maks 5 MB.</span>
         <input type="file" id="im-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       </label>
       <p class="teks-kecil teks-redup im-catatan">Data dicocokkan berdasarkan <b>Kecamatan + Kelurahan</b>. Data yang sudah ada akan diperbarui, data baru ditambahkan, dan data yang tidak ada di file <b>tidak dihapus</b>. Kolom kosong di file tidak menghapus data lama.</p>
@@ -1624,6 +1799,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.11.26-1"></script>
+<script src="js/app.js?v=2026.12.03-1"></script>
 </body>
 </html>

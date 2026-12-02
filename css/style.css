@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.11.26-1'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.03-1'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -1238,6 +1238,23 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
 /* Akses Monitoring: Data Koperasi hanya baca (kolom Aksi disembunyikan) */
 #ad-koperasi.baca-saja .tabel thead th:last-child, #ad-koperasi.baca-saja .tabel td.kop-aksi-sel { display: none; }
 /* ===== AKHIR BLOK: DATA_KOPERASI_V2 ===== */
+/* ===== BLOK: DATA_USAHA_LAHAN =====
+   Menu Data Jenis Usaha & Data Lahan Usulan memakai komponen yang sama dengan Data Koperasi
+   (judul-hal-tumpuk, kop-aksi, stat-ringkas, toolbar, tabel); di sini hanya tambahan kecil. */
+#ad-usaha.baca-saja .tabel thead th:last-child, #ad-usaha.baca-saja .tabel td.kop-aksi-sel,
+#ad-lahan.baca-saja .tabel thead th:last-child, #ad-lahan.baca-saja .tabel td.kop-aksi-sel { display: none; }
+.sel-rp { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sel-jenis { min-width: 180px; max-width: 280px; white-space: normal; }
+.bar-lp { display: flex; height: 14px; border-radius: var(--r-full); overflow: hidden; background: var(--surface-2); border: 1px solid var(--garis); }
+.bar-lp > span { display: block; height: 100%; width: 0; transition: width .6s ease; }
+.bar-lp-l { background: var(--biru); } .bar-lp-p { background: #ef4444; }
+.db-lhn-util { margin-top: 0; margin-bottom: 14px; }
+.db-lhn-wadah { max-height: 286px; overflow: auto; border: 1px solid var(--garis); border-radius: var(--r-m); }
+.db-lhn-wadah .tabel th { position: sticky; top: 0; z-index: 1; }
+.util-ikon { display: inline-flex; gap: 4px; }
+.util-ikon .lencana { padding: 3px 7px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .bar-lp > span { transition: none; } }
+/* ===== AKHIR BLOK: DATA_USAHA_LAHAN ===== */
 /* ===== BLOK: ASISTEN_MOBILE (<1024px) =====
    Tombol Asisten melayang tetap di posisi awal (kanan bawah). Pada HP tombol ikon (✦) di header disembunyikan
    agar hanya ada satu tombol, dan tombol melayang menyingkir sementara saat layar digulir ke bawah. */
