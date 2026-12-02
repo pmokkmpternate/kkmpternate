@@ -1028,7 +1028,7 @@ function prosesLogin(e) {
 function keluar(e) {
   if (e) e.preventDefault();
   const t = S.token;
-  tulisSimpan('kkmp_token', '', sessionStorage); S.token = ''; S.ad = {}; S.ringkasan = null; S.adAktif = '';
+  tulisSimpan('kkmp_token', '', sessionStorage); S.token = ''; S.ad = {}; S.ringkasan = null; S.adAktif = ''; S.peran = ''; S.adTunda = '';
   bersihkanVerval();
   if (t) { if (MODE_API) panggilApi('logout', [t]).catch(function () { /* abaikan */ }); else google.script.run.logout(t); }
   tutupDrawer(); tampilApp('login'); $('login-pesan').hidden = true;
@@ -1057,11 +1057,14 @@ function muatAdmin() {
       bukaAd(bolehAd('koperasi') ? 'koperasi' : (S.peran === 'Admin' ? 'ringkasan' : 'verval-rekap'));
       return eksporRekapKop();
     }
-    bukaAd(tujuan && bolehAd(tujuan) ? tujuan : (S.peran === 'Admin' ? 'ringkasan' : 'verval-rekap'));
+    const tunda = S.adTunda; S.adTunda = '';
+    bukaAd(tujuan && bolehAd(tujuan) ? tujuan : tunda && bolehAd(tunda) ? tunda : (S.peran === 'Admin' ? 'ringkasan' : 'verval-rekap'));
   });
 }
 function bukaAd(nama) {
-  if (!bolehAd(nama)) { toast('Akses ditolak: peran Anda tidak memiliki izin membuka halaman ini.', true); return; }
+  // Data peran belum selesai dimuat (mis. menu diklik saat panel admin masih memuat): tunda, jangan tolak.
+  if (!S.peran) { S.adTunda = nama; return; }
+  if (!bolehAd(nama)) { toast('Akses ditolak: peran ' + S.peran + ' tidak memiliki izin membuka halaman ini.', true); return; }
   if (S.adAktif === 'verval-input' && S.vf.kotor) return keluarFormVf(function () { bukaAd(nama); });
   $('fab-asisten').hidden = nama === 'verval-input';
   document.querySelectorAll('.ad-hal').forEach(function (h) { h.hidden = h.getAttribute('data-adhal') !== nama; });
