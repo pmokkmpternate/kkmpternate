@@ -1249,7 +1249,11 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
 .bar-lp > span { display: block; height: 100%; width: 0; transition: width .6s ease; }
 .bar-lp-l { background: var(--biru); } .bar-lp-p { background: #ef4444; }
 .db-lhn-util { margin-top: 0; margin-bottom: 14px; }
-.db-lhn-wadah { max-height: 286px; overflow: auto; border: 1px solid var(--garis); border-radius: var(--r-m); }
+.db-lhn-wadah { max-height: 340px; overflow: auto; border: 1px solid var(--garis); border-radius: var(--r-m); }
+.db-lhn-wadah .tabel th, .db-lhn-wadah .tabel td { padding-left: 12px; padding-right: 12px; }
+.kartu-lhn { display: flex; flex-direction: column; }
+/* Dua kartu berdampingan: daftar lahan mengisi sisa tinggi kartu (menyamai kartu Keanggotaan) */
+@media (min-width: 900px) { .db-lhn-wadah { flex: 1 1 0; min-height: 260px; max-height: none; } }
 .db-lhn-wadah .tabel th { position: sticky; top: 0; z-index: 1; }
 .util-ikon { display: inline-flex; gap: 4px; }
 .util-ikon .lencana { padding: 3px 7px; font-size: 12px; }
@@ -1258,7 +1262,10 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
 .kartu-ush { display: flex; flex-direction: column; }
 .ush-kec { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
 .ush-kec-daftar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; flex: 1 1 auto; }
-.ush-kec-daftar li { display: grid; grid-template-columns: minmax(110px, 34%) 1fr 52px; align-items: center; gap: 12px; font-size: 13px; }
+.ush-kec-daftar li { display: grid; grid-template-columns: minmax(104px, 32%) 1fr 44px 50px; align-items: center; gap: 10px; font-size: 13px; }
+.ush-kec-pct { text-align: right; font-size: 12px; color: var(--teks-3); font-variant-numeric: tabular-nums; }
+.ush-kec-ket { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.ush-penduduk { margin-top: 14px; }
 .ush-kec-nama { color: var(--teks-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ush-kec-daftar .progres { display: block; height: 8px; }
 .ush-kec-daftar .progres-isi { display: block; }

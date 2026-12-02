@@ -662,12 +662,18 @@ function renderUsahaLahanPublik(d) {
   $('db-ush-l').textContent = angka(u.anggotaL); $('db-ush-p').textContent = angka(u.anggotaP);
   $('db-ush-ket').textContent = u.kkmp ? 'Dari ' + angka(u.kkmp) + ' KKMP yang telah mendata keanggotaan · ' + persen(pl) + ' laki-laki, ' + persen(pp) + ' perempuan.' : 'Belum ada data keanggotaan.';
   $('db-ush-pengurus').textContent = angka(u.pengurus); $('db-ush-pengawas').textContent = angka(u.pengawas); $('db-ush-jenis').textContent = angka(u.jenisTercatat);
+  // Anggota dibandingkan total penduduk (jumlah penduduk dari Data Koperasi)
+  const rasio = u.penduduk ? pct(u.anggota, u.penduduk) : null;
+  $('db-ush-rasio').textContent = rasio === null ? '–' : persen(rasio);
+  isiProgres($('db-ush-rasio-bar'), rasio === null ? 0 : Math.max(rasio, rasio > 0 ? 1 : 0));
+  $('db-ush-rasio-ket').textContent = u.penduduk ? angka(u.anggota) + ' anggota dari ' + angka(u.penduduk) + ' jiwa penduduk di ' + angka((d.koperasi || []).length) + ' kelurahan.' : 'Data jumlah penduduk belum tersedia.';
   // Sebaran anggota per kecamatan (agregat), batang relatif terhadap kecamatan terbanyak
   const kec = (u.perKecamatan || []).slice().sort(function (a, b) { return b.anggota - a.anggota; });
   const maks = Math.max(1, Math.max.apply(null, kec.map(function (x) { return x.anggota; }).concat([0])));
   $('db-ush-kec').innerHTML = kec.length ? kec.map(function (x) {
     return '<li><span class="ush-kec-nama">' + esc(x.kecamatan) + '</span><span class="progres" role="presentation"><span class="progres-isi pi-biru" data-lebar="' + (x.anggota / maks * 100) + '"></span></span>' +
-      '<b class="ush-kec-nilai">' + angka(x.anggota) + '</b><span class="sr"> anggota dari ' + x.kkmp + ' KKMP</span></li>';
+      '<b class="ush-kec-nilai">' + angka(x.anggota) + '</b><span class="ush-kec-pct" title="' + (x.penduduk ? esc(angka(x.anggota) + ' dari ' + angka(x.penduduk) + ' jiwa') : 'Data penduduk belum tersedia') + '">' + (x.penduduk ? persen(pct(x.anggota, x.penduduk)) : '–') + '</span>' +
+      '<span class="sr"> anggota' + (x.penduduk ? ' dari ' + angka(x.penduduk) + ' penduduk' : '') + '</span></li>';
   }).join('') : '<li class="teks-redup teks-kecil">Belum ada data.</li>';
   $('db-ush-kec').querySelectorAll('.progres-isi').forEach(function (el) { isiProgres(el, el.getAttribute('data-lebar')); });
   const l = d.lahan || { gelombang: '', total: 0, air: 0, listrik: 0, internet: 0, daftar: [] };
