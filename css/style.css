@@ -1254,6 +1254,15 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
 .util-ikon { display: inline-flex; gap: 4px; }
 .util-ikon .lencana { padding: 3px 7px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .bar-lp > span { transition: none; } }
+/* Kartu Keanggotaan: isi ruang kosong dengan sebaran anggota per kecamatan */
+.kartu-ush { display: flex; flex-direction: column; }
+.ush-kec { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
+.ush-kec-daftar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; flex: 1 1 auto; }
+.ush-kec-daftar li { display: grid; grid-template-columns: minmax(110px, 34%) 1fr 52px; align-items: center; gap: 12px; font-size: 13px; }
+.ush-kec-nama { color: var(--teks-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ush-kec-daftar .progres { display: block; height: 8px; }
+.ush-kec-daftar .progres-isi { display: block; }
+.ush-kec-nilai { text-align: right; font-variant-numeric: tabular-nums; color: var(--teks); }
 /* ===== AKHIR BLOK: DATA_USAHA_LAHAN ===== */
 /* ===== BLOK: ASISTEN_MOBILE (<1024px) =====
    Tombol Asisten melayang tetap di posisi awal (kanan bawah). Pada HP tombol ikon (✦) di header disembunyikan
