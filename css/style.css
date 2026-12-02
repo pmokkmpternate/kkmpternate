@@ -546,7 +546,7 @@ textarea.input { resize: vertical; min-height: 96px; }
 .medan-mini { flex: 0 0 110px; }
 .toolbar-kartu { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 18px; }
 .toolbar-kartu .chip-baris { flex: 1 1 100%; }
-.tabel-wadah { width: 100%; overflow-x: auto; border-top: 1px solid var(--garis); }
+.tabel-wadah { position: relative; width: 100%; overflow-x: auto; border-top: 1px solid var(--garis); } /* relative: elemen .sr (absolut) di dalam tabel tidak membuat halaman melebar */
 .tabel-wadah:focus-visible { outline-offset: -3px; }
 .tabel { font-size: 14px; }
 .tabel th { position: sticky; top: 0; padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teks-3); background: var(--surface-2); white-space: nowrap; }
@@ -1271,6 +1271,19 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
 .ush-kec-daftar .progres-isi { display: block; }
 .ush-kec-nilai { text-align: right; font-variant-numeric: tabular-nums; color: var(--teks); }
 /* ===== AKHIR BLOK: DATA_USAHA_LAHAN ===== */
+/* ===== BLOK: AUDIT_UI_2026_12 =====
+   Penyempurnaan hasil audit (tanpa mengubah warna, font, atau komponen):
+   - Kolom teks panjang di tabel admin tidak terlipat menjadi kolom sempit.
+   - HP: kartu statistik admin tampil 2 per baris agar halaman tidak terlalu panjang. */
+.tabel td.sel-lebar { min-width: 160px; }
+.tabel td.sel-lebar-l { min-width: 260px; }
+@media (max-width: 639px) {
+  #app-admin .bento > .stat:not(.kartu-merah) { grid-column: span 6; }
+  #app-admin .bento > .stat-ringkas:last-child:nth-child(odd) { grid-column: span 12; }
+  #app-admin .stat-ringkas { padding: 14px 16px; }
+  #app-admin .stat-ringkas .stat-angka { font-size: 26px; }
+}
+/* ===== AKHIR BLOK: AUDIT_UI_2026_12 ===== */
 /* ===== BLOK: ASISTEN_MOBILE (<1024px) =====
    Tombol Asisten melayang tetap di posisi awal (kanan bawah). Pada HP tombol ikon (✦) di header disembunyikan
    agar hanya ada satu tombol, dan tombol melayang menyingkir sementara saat layar digulir ke bawah. */

@@ -1633,7 +1633,7 @@ function renderRat() {
   const awal = (st.hal - 1) * st.per;
   $('rat-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kelurahan) + ', ' + esc(r.Kecamatan) + '</span></td>' +
-      '<td class="tc">' + esc(r.PelaksanaanKe) + '</td><td class="tc">' + esc(r.TahunBuku) + '</td><td class="nowrap">' + tglBln(r.TanggalRAT) + '</td><td>' + esc(r.Tempat) + '</td>' +
+      '<td class="tc">' + esc(r.PelaksanaanKe) + '</td><td class="tc">' + esc(r.TahunBuku) + '</td><td class="nowrap">' + tglBln(r.TanggalRAT) + '</td><td class="sel-lebar">' + esc(r.Tempat) + '</td>' +
       '<td class="tc">' + lnStatus(r.StatusRAT) + '</td><td class="tc">' + lnStatus(r.LaporanRAT) + '</td><td class="tc">' + lnStatus(r.VerifikasiDinas) + '</td>' +
       '<td class="tc">' + tombolAksi('data-ubah-rat', 'data-hapus-rat', r.ID, 'RAT ' + r.NamaKKMP) + '</td></tr>';
   }).join('') : '<tr><td colspan="10" class="sel-kosong">' + (semua.length ? 'Data RAT tidak ditemukan.' : 'Belum ada data RAT. Pilih "Tambah Data RAT".') + '</td></tr>';
@@ -2018,7 +2018,7 @@ function renderKb() {
   const awal = (st.hal - 1) * st.per;
   $('kb-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (b, i) {
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td>' + (b.GambarURL ? '<img class="thumb-tabel" src="' + esc(b.GambarURL) + '" alt="" loading="lazy">' : '<div class="thumb-tabel">' + ik('image') + '</div>') + '</td>' +
-      '<td><span class="sel-utama">' + esc(b.Judul) + '</span><span class="sel-sub">' + (b.Unggulan === 'Ya' ? '★ Unggulan · ' : '') + esc(b.Ringkasan) + '</span></td>' +
+      '<td class="sel-lebar-l"><span class="sel-utama">' + esc(b.Judul) + '</span><span class="sel-sub">' + (b.Unggulan === 'Ya' ? '★ Unggulan · ' : '') + esc(b.Ringkasan) + '</span></td>' +
       '<td class="nowrap">' + tglBln(b.TanggalTerbit) + '</td><td>' + lencana(b.Kategori, 'ln-netral') + '</td><td class="nowrap">' + esc(b.Penulis) + '</td>' +
       '<td class="tc">' + lnStatus(b.Status) + '</td><td class="tc">' + tombolAksi('data-ubah-kb', 'data-hapus-kb', b.ID, 'berita ' + b.Judul).replace('<div class="aksi-sel">', '<div class="aksi-sel"><button type="button" class="btn btn-ikon btn-hantu btn-kecil" data-salin-kb="' + esc(b.ID) + '" aria-label="Salin tautan langsung berita ' + esc(b.Judul) + '" title="Salin tautan langsung">' + ik('link') + '</button>') + '</td></tr>';
   }).join('') : '<tr><td colspan="8" class="sel-kosong">' + (semua.length ? 'Berita tidak ditemukan.' : 'Belum ada berita. Pilih "Tambah Berita".') + '</td></tr>';
