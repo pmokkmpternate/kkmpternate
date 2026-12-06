@@ -3025,8 +3025,8 @@ function renderPdp() {
 }
 function muatPgr(paksa) {
   if (S.ad.pgr && !paksa) return renderPgr();
-  $('pgr-body').innerHTML = '<tr><td colspan="6" class="sel-memuat">Memuat data...</td></tr>';
-  panggil('listPengurus').then(function (d) { S.ad.pgr = d; renderPgr(); }).catch(function (e) { gagalTabel('pgr-body', 6, e); });
+  $('pgr-body').innerHTML = '<tr><td colspan="5" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listPengurus').then(function (d) { S.ad.pgr = d; renderPgr(); }).catch(function (e) { gagalTabel('pgr-body', 5, e); });
 }
 function tglAkta(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : (t || ''); }
 function renderPgr() {
@@ -3049,9 +3049,9 @@ function renderPgr() {
     }).join('') + '</ul>' : '<span class="teks-redup">Belum ada pengurus.</span>';
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kecamatan) + '</span></td>' +
       '<td class="nowrap">' + (r.NomorAkta || r.TanggalAkta ? sel0(r.NomorAkta) + (r.TanggalAkta ? '<span class="sel-sub">' + esc(tglAkta(r.TanggalAkta)) + '</span>' : '') : '<span class="teks-redup">–</span>') + '</td>' +
-      '<td class="fm-sel-lebar">' + daftar + '</td><td class="nowrap teks-kecil">' + sel0(r.TerakhirDiperbarui) + (r.DiperbaruiOleh ? '<span class="sel-sub">' + esc(r.DiperbaruiOleh) + '</span>' : '') + '</td>' +
+      '<td class="fm-sel-lebar">' + daftar + '</td>' +
       '<td class="tc kop-aksi-sel">' + (admin ? tombolAksi('data-ubah-pgr', 'data-hapus-pgr', r.IDKoperasi, 'data pengurus ' + r.NamaKKMP) : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="6" class="sel-kosong">' + (semua.length ? 'Data pengurus tidak ditemukan.' : 'Belum ada data pengurus. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="sel-kosong">' + (semua.length ? 'Data pengurus tidak ditemukan.' : 'Belum ada data pengurus. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
   $('pgr-info').textContent = infoRentang(awal, st.per, rows.length, 'KKMP');
   paginasi('pgr-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderPgr(); });
 }
@@ -4351,7 +4351,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-10';
+const VERSI_UI = '2026.12.07-11';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
