@@ -3026,8 +3026,8 @@ function sel0(v) { return v === '' || v === null || v === undefined ? '<span cla
 const KELAS_STATUS_MITRA = { 'Aktif': 'ln-sukses', 'Dalam Proses': 'ln-perhatian', 'Selesai': 'ln-info', 'Tidak Aktif': 'ln-netral' };
 function muatPdp(paksa) {
   if (S.ad.pdp && !paksa) return renderPdp();
-  $('pdp-body').innerHTML = '<tr><td colspan="13" class="sel-memuat">Memuat data...</td></tr>';
-  panggil('listPendampingan').then(function (d) { S.ad.pdp = d; renderPdp(); }).catch(function (e) { gagalTabel('pdp-body', 13, e); });
+  $('pdp-body').innerHTML = '<tr><td colspan="12" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listPendampingan').then(function (d) { S.ad.pdp = d; renderPdp(); }).catch(function (e) { gagalTabel('pdp-body', 12, e); });
 }
 function renderPdp() {
   const semua = S.ad.pdp || [], st = S.st.pdp, kec = $('pdp-filter-kec').value, q = $('pdp-cari').value.trim().toLowerCase();
@@ -3052,11 +3052,10 @@ function renderPdp() {
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kecamatan) + '</span></td>' +
       '<td class="tc">' + sel0(r.TotalAnggota === '' ? '' : angka(r.TotalAnggota)) + '</td><td class="tc">' + sel0(r.KURTotal) + '</td><td class="tc">' + sel0(r.KURProses) + '</td><td class="tc">' + sel0(r.KURDisetujui) + '</td><td class="tc">' + sel0(r.KURDitolak) + '</td>' +
       '<td class="tc nowrap">' + (r.TingkatPersetujuan === '' ? '<span class="teks-redup">–</span>' : persen(r.TingkatPersetujuan)) + '</td>' +
-      '<td class="fm-sel-lebar">' + (r.TanpaBantuan ? '<span class="teks-redup">Tidak ada bantuan</span>' : (r.bantuan || []).length ? '<ul class="fm-sel-daftar">' + r.bantuan.map(function (x) { return '<li><b>' + esc(x.JenisBantuan) + '</b>' + (x.JumlahAnggota !== '' ? ' · ' + angka(x.JumlahAnggota) + ' anggota' : '') + (x.KategoriBantuan ? ' ' + lencana(x.KategoriBantuan === 'Sarana Usaha' ? 'Sarana' : 'Peralatan', x.KategoriBantuan === 'Sarana Usaha' ? 'ln-info' : 'ln-teal') : '') + (x.SumberBantuan ? '<span class="sel-sub">' + esc(x.SumberBantuan) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : sel0(r.JenisBantuan) + (r.SumberBantuan ? '<span class="sel-sub">' + esc(r.SumberBantuan) + '</span>' : '')) + '</td>' +
-      '<td class="tc nowrap">' + sel0(r.BantuanSarana) + ' / ' + sel0(r.BantuanPeralatan) + '</td><td class="fm-sel-lebar">' + mitra + '</td>' +
-      '<td class="nowrap teks-kecil">' + sel0(r.TerakhirDiperbarui) + (r.DiperbaruiOleh ? '<span class="sel-sub">' + esc(r.DiperbaruiOleh) + '</span>' : '') + '</td>' +
+      '<td class="fm-sel-lebar tc">' + (r.TanpaBantuan ? '<span class="teks-redup">Tidak ada bantuan</span>' : (r.bantuan || []).length ? '<ul class="fm-sel-daftar">' + r.bantuan.map(function (x) { return '<li><b>' + esc(x.JenisBantuan) + '</b>' + (x.JumlahAnggota !== '' ? ' · ' + angka(x.JumlahAnggota) + ' anggota' : '') + (x.KategoriBantuan ? ' ' + lencana(x.KategoriBantuan === 'Sarana Usaha' ? 'Sarana' : 'Peralatan', x.KategoriBantuan === 'Sarana Usaha' ? 'ln-info' : 'ln-teal') : '') + (x.SumberBantuan ? '<span class="sel-sub">' + esc(x.SumberBantuan) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : sel0(r.JenisBantuan) + (r.SumberBantuan ? '<span class="sel-sub">' + esc(r.SumberBantuan) + '</span>' : '')) + '</td>' +
+      '<td class="tc nowrap">' + sel0(r.BantuanSarana) + ' / ' + sel0(r.BantuanPeralatan) + '</td><td class="fm-sel-lebar tc">' + mitra + '</td>' +
       '<td class="tc kop-aksi-sel">' + (admin ? tombolAksi('data-ubah-pdp', 'data-hapus-pdp', r.IDKoperasi, 'data pendampingan ' + r.NamaKKMP) : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="13" class="sel-kosong">' + (semua.length ? 'Data pendampingan tidak ditemukan.' : 'Belum ada data pendampingan. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
+  }).join('') : '<tr><td colspan="12" class="sel-kosong">' + (semua.length ? 'Data pendampingan tidak ditemukan.' : 'Belum ada data pendampingan. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
   $('pdp-info').textContent = infoRentang(awal, st.per, rows.length, 'KKMP');
   paginasi('pdp-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderPdp(); });
 }
@@ -4388,7 +4387,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-12';
+const VERSI_UI = '2026.12.07-13';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
