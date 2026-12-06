@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.12.07-11">
+  <meta name="kkmp-versi" content="2026.12.07-12">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,undo,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.12.07-11">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.07-12">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -950,7 +950,7 @@
         </div>
         <div class="tabel-wadah" tabindex="0" role="region" aria-label="Tabel data RAT">
           <table class="tabel">
-            <thead><tr><th scope="col" class="tc">No</th><th scope="col">Koperasi</th><th scope="col" class="tc">Ke-</th><th scope="col" class="tc">Tahun Buku</th><th scope="col">Tanggal</th><th scope="col">Tempat</th><th scope="col" class="tc">Status</th><th scope="col" class="tc">Laporan</th><th scope="col" class="tc">Verifikasi Dinas</th><th scope="col" class="tc">Aksi</th></tr></thead>
+            <thead><tr><th scope="col" class="tc">No</th><th scope="col">Koperasi</th><th scope="col" class="tc">Ke-</th><th scope="col" class="tc">Tahun Buku</th><th scope="col">Tanggal</th><th scope="col" class="tc">Tempat</th><th scope="col" class="tc">Status</th><th scope="col" class="tc">Laporan</th><th scope="col" class="tc">Verifikasi Dinas</th><th scope="col" class="tc">Aksi</th></tr></thead>
             <tbody id="rat-body"><tr><td colspan="10" class="sel-memuat">Memuat data...</td></tr></tbody>
           </table>
         </div>
@@ -1869,14 +1869,18 @@
       <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-pendampingan" role="tabpanel" aria-labelledby="fm-tab-pendampingan" tabindex="-1" hidden>
         <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">3</span>Pengajuan Kredit Usaha Rakyat (KUR)</legend>
         <p class="bantuan">Jumlah anggota KKMP yang mengajukan KUR beserta status pengajuannya.</p>
+        <label class="fm-tanpa" for="fm-tanpa-kur"><input type="checkbox" id="fm-tanpa-kur" aria-describedby="fm-tanpa-kur-ket"><span><b>Tidak ada pengajuan KUR</b><span id="fm-tanpa-kur-ket">Belum ada anggota KKMP ini yang mengajukan Kredit Usaha Rakyat.</span></span></label>
+        <div class="fm-kur-isi" id="fm-kur-isi">
         <div class="fm-grid-4">
-          <div class="medan"><label class="label" for="fp-kur-total">Total pengajuan</label><input class="input tc fm-angka" id="fp-kur-total" type="text" inputmode="numeric" maxlength="6" placeholder="0" aria-describedby="fp-kur-bantu"></div>
-          <div class="medan"><label class="label" for="fp-kur-proses">Dalam proses</label><input class="input tc fm-angka" id="fp-kur-proses" type="text" inputmode="numeric" maxlength="6" placeholder="0"></div>
-          <div class="medan"><label class="label" for="fp-kur-setuju">Disetujui</label><input class="input tc fm-angka" id="fp-kur-setuju" type="text" inputmode="numeric" maxlength="6" placeholder="0"></div>
-          <div class="medan"><label class="label" for="fp-kur-tolak">Ditolak</label><input class="input tc fm-angka" id="fp-kur-tolak" type="text" inputmode="numeric" maxlength="6" placeholder="0"></div>
+          <div class="medan"><label class="label" for="fp-kur-total">Total pengajuan</label><input class="input tc fm-angka" id="fp-kur-total" type="text" inputmode="numeric" maxlength="6" placeholder="–" aria-describedby="fp-kur-bantu"></div>
+          <div class="medan"><label class="label" for="fp-kur-proses">Dalam proses</label><input class="input tc fm-angka" id="fp-kur-proses" type="text" inputmode="numeric" maxlength="6" placeholder="–"></div>
+          <div class="medan"><label class="label" for="fp-kur-setuju">Disetujui</label><input class="input tc fm-angka" id="fp-kur-setuju" type="text" inputmode="numeric" maxlength="6" placeholder="–"></div>
+          <div class="medan"><label class="label" for="fp-kur-tolak">Ditolak</label><input class="input tc fm-angka" id="fp-kur-tolak" type="text" inputmode="numeric" maxlength="6" placeholder="–"></div>
         </div>
         <div class="fm-tingkat"><span>Tingkat persetujuan</span><b id="fp-tingkat">–</b><div class="progres" role="presentation"><div class="progres-isi pi-hijau" id="fp-tingkat-bar"></div></div></div>
         <p class="bantuan" id="fp-kur-bantu">Dalam proses + disetujui + ditolak tidak boleh melebihi total pengajuan. Bila total dikosongkan, dihitung otomatis dari rinciannya.</p>
+        <div class="fm-anomali" id="fp-anomali" role="status" aria-live="polite" hidden></div>
+        </div>
       </fieldset>
 
       <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-bantuan" role="tabpanel" aria-labelledby="fm-tab-bantuan" tabindex="-1" hidden>
@@ -2053,6 +2057,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.12.07-11"></script>
+<script src="js/app.js?v=2026.12.07-12"></script>
 </body>
 </html>
