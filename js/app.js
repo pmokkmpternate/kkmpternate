@@ -43,7 +43,8 @@ function parameterUrl() {
 }
 function catatRiwayat(st) {
   if (MODE_API) {
-    const q = st.hal && st.hal !== 'beranda' ? '?hal=' + encodeURIComponent(st.hal) + (st.id ? '&id=' + encodeURIComponent(st.id) : '') : location.pathname;
+    const dasar = diHalamanForm() ? '/' : '';
+    const q = st.hal && st.hal !== 'beranda' ? dasar + '?hal=' + encodeURIComponent(st.hal) + (st.id ? '&id=' + encodeURIComponent(st.id) : '') : (dasar || location.pathname);
     try { history.pushState(st, '', q); } catch (e) { /* abaikan */ }
   } else if (google.script.history) google.script.history.push(st, st);
 }
@@ -348,23 +349,32 @@ function tampilApp(app) {
   $('app-publik').hidden = app !== 'publik';
   $('app-login').hidden = app !== 'login';
   $('app-admin').hidden = app !== 'admin';
-  $('fab-asisten').hidden = app === 'login';
+  $('app-form').hidden = app !== 'form';
+  $('fab-asisten').hidden = app === 'login' || app === 'form';
   $('fab-asisten').classList.toggle('fab-admin', app === 'admin');
-  if (app === 'login') tutupAsisten();
+  if (app === 'login' || app === 'form') tutupAsisten();
   if (app !== 'publik') hentikanHero();
   window.scrollTo(0, 0);
 }
 const TEKS_TUJUAN_LOGIN = {
   verval: '<b>Hasil Verval bersifat terbatas.</b> Masuk sebagai Admin, Petugas Verval, atau Akses Monitoring untuk melihat hasil pemeriksaan.',
-  ekspor: '<b>Silakan login terlebih dahulu untuk mengakses dan mengunduh data rekapitulasi koperasi.</b> Unduhan dilanjutkan otomatis setelah berhasil masuk.'
+  ekspor: '<b>Silakan login terlebih dahulu untuk mengakses dan mengunduh data rekapitulasi koperasi.</b> Unduhan dilanjutkan otomatis setelah berhasil masuk.',
+  form: '<b>Form Input Data KKMP bersifat privat.</b> Masuk dengan akun Pendamping atau Admin untuk mengisi data usaha, pendampingan, kerja sama, dan pengurus.'
 };
 function tandaTujuanLogin() {
-  const t = S.tujuanLogin || '', jenis = /^verval-/.test(t) ? 'verval' : t === 'ekspor-koperasi' ? 'ekspor' : '';
+  const t = S.tujuanLogin || '', jenis = /^verval-/.test(t) ? 'verval' : t === 'ekspor-koperasi' ? 'ekspor' : t === 'form' ? 'form' : '';
   $('login-tujuan').hidden = !jenis;
   if (jenis) $('login-tujuan-teks').innerHTML = TEKS_TUJUAN_LOGIN[jenis];
 }
 function sesiHabis() {
   // kembalikan pengguna ke halaman yang sedang dibuka setelah login ulang
+  if (!$('app-form').hidden) {
+    tulisSimpan('kkmp_token', '', sessionStorage); tulisSimpan('kkmp_peran', '', sessionStorage); S.token = ''; S.ad = {}; S.adAktif = ''; S.peran = '';
+    S.fm.pilih = S.fm.idKop; S.fm.awal = '';
+    tampilApp('login'); S.tujuanLogin = 'form';
+    $('login-pesan').textContent = 'Sesi Anda telah berakhir. Silakan masuk kembali. Isian yang belum disimpan perlu diisi ulang.';
+    $('login-pesan').hidden = false; tandaTujuanLogin(); return;
+  }
   if (!$('app-admin').hidden && S.adAktif) S.tujuanLogin = S.adAktif === 'verval-input' || S.adAktif === 'verval-detail' ? 'verval-daftar' : S.adAktif;
   tulisSimpan('kkmp_token', '', sessionStorage); S.token = ''; S.ad = {}; S.adAktif = '';
   if (typeof bersihkanVerval === 'function') bersihkanVerval();
@@ -406,6 +416,7 @@ function bukaHal(nama, param, tanpaRiwayat) {
 // Ini hanya pengarah tampilan; setiap data tetap diperiksa sesi & perannya di server (cekSesi).
 function bukaLogin(tujuan) {
   S.tujuanLogin = tujuan || '';
+  if (S.token && (tujuan === 'form' || bacaSimpan('kkmp_peran', sessionStorage) === 'Pendamping')) return masukForm();
   if (S.token) { tampilApp('admin'); muatAdmin().catch(function () { tampilApp('login'); tandaTujuanLogin(); }); return; }
   tampilApp('login');
   $('login-pesan').hidden = true; tandaTujuanLogin();
@@ -656,6 +667,7 @@ function renderDashboard(d) {
 // Ringkasan publik Data Usaha & Lahan Usulan (server hanya mengirim agregat; tanpa transaksi/simpanan per KKMP & pemilik lahan).
 function renderUsahaLahanPublik(d) {
   const u = d.usaha || { kkmp: 0, anggota: 0, anggotaL: 0, anggotaP: 0, pengurus: 0, pengawas: 0, jenisTercatat: 0 };
+  renderPdpPublik(d);
   $('db-ush-anggota').textContent = angka(u.anggota);
   const pl = pct(u.anggotaL, u.anggotaL + u.anggotaP), pp = u.anggotaL + u.anggotaP ? Math.round((100 - pl) * 10) / 10 : 0;
   isiProgres($('db-ush-bar-l'), pl); isiProgres($('db-ush-bar-p'), pp);
@@ -1019,8 +1031,13 @@ function prosesLogin(e) {
   pesan.hidden = true;
   const btn = $('btn-login'); sibuk(btn, true, 'Memeriksa...');
   panggil('login', u, p).then(function (d) {
-    S.token = d.token; tulisSimpan('kkmp_token', d.token, sessionStorage);
-    $('login-pass').value = ''; S.ad = {}; S.ringkasan = null;
+    S.token = d.token; tulisSimpan('kkmp_token', d.token, sessionStorage); tulisSimpan('kkmp_peran', d.role, sessionStorage);
+    $('login-pass').value = ''; S.ad = {}; S.ringkasan = null; S.peran = '';
+    // Pendamping hanya memakai Form Input Data KKMP; Admin diarahkan ke form bila datang dari alamat /form
+    if (d.role === 'Pendamping' || S.tujuanLogin === 'form') {
+      if (d.role !== 'Pendamping' && d.role !== 'Admin') { S.tujuanLogin = ''; toast('Form Input Data KKMP hanya untuk akun Pendamping atau Admin.', true); tampilApp('admin'); return muatAdmin(); }
+      return masukForm();
+    }
     tampilApp('admin'); return muatAdmin();
   }).catch(function (err) { pesan.textContent = err.message; pesan.hidden = false; })
     .then(function () { sibuk(btn, false); });
@@ -1028,11 +1045,12 @@ function prosesLogin(e) {
 function keluar(e) {
   if (e) e.preventDefault();
   const t = S.token;
-  tulisSimpan('kkmp_token', '', sessionStorage); S.token = ''; S.ad = {}; S.ringkasan = null; S.adAktif = ''; S.peran = ''; S.adTunda = '';
+  tulisSimpan('kkmp_token', '', sessionStorage); tulisSimpan('kkmp_peran', '', sessionStorage); S.token = ''; S.ad = {}; S.ringkasan = null; S.adAktif = ''; S.peran = ''; S.adTunda = '';
   bersihkanVerval();
   if (t) { if (MODE_API) panggilApi('logout', [t]).catch(function () { /* abaikan */ }); else google.script.run.logout(t); }
-  tutupDrawer(); tampilApp('login'); $('login-pesan').hidden = true;
-  toast('Anda telah keluar dari panel admin.');
+  const dariForm = !$('app-form').hidden; S.tujuanLogin = dariForm ? 'form' : '';
+  tutupDrawer(); tampilApp('login'); $('login-pesan').hidden = true; tandaTujuanLogin();
+  toast(dariForm ? 'Anda telah keluar dari Form Input Data KKMP.' : 'Anda telah keluar dari panel admin.');
 }
 // ===== AKHIR BLOK: AUTH =====
 
@@ -1045,7 +1063,7 @@ function muatAdmin() {
     S.pilihan = d.pilihan; S.koperasi = d.koperasi; S.ringkasan = d.ringkasan;
     S.peran = d.pengguna.role; S.penggunaId = d.pengguna.id; S.instrumen = d.instrumenVerval; S.wilayah = d.wilayah || {};
     terapkanAksesMenu();
-    ['kop-filter-kec', 'ush-filter-kec', 'lhn-filter-kec'].forEach(function (id) { isiOpsi($(id), S.pilihan.Kecamatan, '<option value="">Semua Kecamatan</option>'); });
+    ['kop-filter-kec', 'ush-filter-kec', 'lhn-filter-kec', 'pdp-filter-kec', 'pgr-filter-kec'].forEach(function (id) { isiOpsi($(id), S.pilihan.Kecamatan, '<option value="">Semua Kecamatan</option>'); });
     isiOpsi($('kf-kec'), S.pilihan.Kecamatan, '<option value="" disabled selected>Pilih Kecamatan</option>');
     isiOpsi($('kb-filter-kategori'), S.pilihan.KategoriBerita, '<option value="">Semua Kategori</option>');
     isiOpsi($('bf-kategori'), S.pilihan.KategoriBerita);
@@ -1077,7 +1095,7 @@ function bukaAd(nama) {
   const pindah = S.adAktif && S.adAktif !== nama;
   S.adAktif = nama; window.scrollTo(0, 0);
   if (pindah) $('ad-main').focus({ preventScroll: true });
-  ({ ringkasan: muatRingkasan, koperasi: muatKop, usaha: muatUsaha, lahan: muatLahan, rat: muatRat, gerai: muatGerai, berita: muatKb, pustaka: muatKp, konten: muatKonten, pesan: muatPesan,
+  ({ ringkasan: muatRingkasan, koperasi: muatKop, usaha: muatUsaha, lahan: muatLahan, pendampingan: function () { muatPdp(); }, pengurus: function () { muatPgr(); }, rat: muatRat, gerai: muatGerai, berita: muatKb, pustaka: muatKp, konten: muatKonten, pesan: muatPesan,
     'verval-rekap': function () { muatRekapVerval(true); }, 'verval-daftar': function () { muatDaftarHal(true); }, 'verval-detail': muatDetailVerval,
     'verval-input': function () { const o = S.vfBuka || {}; S.vfBuka = null; bukaFormVerval(o); }, pengguna: function () { muatPengguna(true); } })[nama]();
 }
@@ -2488,12 +2506,468 @@ function tanyaAsisten(topik, teksPengguna) {
 // ===== AKHIR BLOK: ASISTEN_DATA =====
 
 
+// ===== BLOK: M17_FORM_INPUT_KKMP (PRIVAT, wajib login) =====
+// Halaman /form (atau ?hal=form): Pendamping & Admin mengisi data usaha, pendampingan, kerja sama, akta & pengurus satu KKMP.
+// Tampilan hanya pengarah; setiap data diperiksa sesi & perannya di server (formDaftarKkmp/formAmbil/formSimpan → cekSesi).
+S.fm = { daftar: [], meta: {}, idKop: '', awal: '', n: 0, pilih: '' };
+const FM_RP = ['fu-transaksi', 'fu-pokok', 'fu-wajib'];
+const FM_STANDAR = ['Ketua', 'Wakil Ketua Bidang Usaha', 'Wakil Ketua Bidang Anggota', 'Sekretaris', 'Bendahara', 'Ketua Pengawas', 'Anggota Pengawas', 'Anggota Pengawas'];
+function diHalamanForm() { return /\/form\/?$/.test(location.pathname); }
+function digitFm(v) { return String(v === null || v === undefined ? '' : v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+function rpFm(v) { const d = digitFm(v); return d ? Number(d).toLocaleString('id-ID') : ''; }
+function fmKotor() { return !!S.fm.idKop && !$('form-kkmp').hidden && JSON.stringify(kumpulkanForm()) !== S.fm.awal; }
+// Masuk ke form: wajib login. Tanpa sesi → layar login dengan tujuan 'form'.
+function bukaForm(idKop) {
+  S.fm.pilih = idKop || S.fm.pilih || '';
+  if (!S.token) return bukaLogin('form');
+  masukForm();
+}
+function masukForm() {
+  S.tujuanLogin = ''; $('login-tujuan').hidden = true;
+  tampilApp('form');
+  if (MODE_API && !diHalamanForm() && parameterUrl().hal !== 'form') { try { history.replaceState({ hal: 'form' }, '', '?hal=form'); } catch (e) { /* abaikan */ } }
+  return muatFormDaftar();
+}
+function muatFormDaftar() {
+  $('fm-status').innerHTML = '<span class="teks-redup">Memuat daftar KKMP...</span>';
+  return panggil('formDaftarKkmp').then(function (d) {
+    S.fm.daftar = d.kkmp || []; S.fm.meta = d;
+    S.peranForm = d.pengguna.role;
+    $('fm-nama').textContent = d.pengguna.nama; $('fm-role').textContent = d.pengguna.role === 'Admin' ? 'Pengelola Sektor' : d.pengguna.role;
+    $('fm-ke-admin').hidden = d.pengguna.role !== 'Admin';
+    const kec = Array.from(new Set(S.fm.daftar.map(function (k) { return k.Kecamatan; })));
+    const pk = $('fm-kec').value; isiOpsi($('fm-kec'), kec, '<option value="">Semua Kecamatan</option>'); $('fm-kec').value = kec.indexOf(pk) > -1 ? pk : '';
+    const pilih = S.fm.pilih || S.fm.idKop; S.fm.pilih = '';
+    if (pilih && S.fm.daftar.some(function (k) { return k.ID === pilih; })) {
+      const k = S.fm.daftar.filter(function (x) { return x.ID === pilih; })[0];
+      $('fm-kec').value = k.Kecamatan; isiOpsiKopForm(); $('fm-kop').value = pilih;
+      if (pilih !== S.fm.idKop || $('form-kkmp').hidden) muatFormKop(pilih); else statusForm();
+    } else { isiOpsiKopForm(); statusForm(); }
+  }).catch(function (e) {
+    $('fm-status').innerHTML = '<div class="gagal" role="alert">' + esc(e.message) + '</div>';
+    if (/Akses ditolak/.test(e.message)) toast('Akun Anda tidak memiliki akses ke Form Input Data KKMP.', true);
+  });
+}
+function bagianTerisi(k) { return [k.usaha, k.pendampingan, k.kemitraan > 0, k.akta, k.pengurus > 0].filter(Boolean).length; }
+function isiOpsiKopForm() {
+  const kec = $('fm-kec').value, sel = $('fm-kop'), pilih = S.fm.idKop;
+  const rows = S.fm.daftar.filter(function (k) { return !kec || k.Kecamatan === kec; });
+  sel.innerHTML = '<option value="">Pilih KKMP...</option>' + rows.map(function (k) {
+    const n = bagianTerisi(k);
+    return '<option value="' + esc(k.ID) + '">' + esc(k.NamaKKMP) + (kec ? '' : ' (' + esc(k.Kecamatan) + ')') + ' · ' + (n === 5 ? 'lengkap' : n + '/5 bagian terisi') + '</option>';
+  }).join('');
+  sel.value = rows.some(function (k) { return k.ID === pilih; }) ? pilih : '';
+}
+function statusForm() {
+  const k = S.fm.daftar.filter(function (x) { return x.ID === S.fm.idKop; })[0];
+  const total = S.fm.daftar.length, lengkap = S.fm.daftar.filter(function (x) { return bagianTerisi(x) === 5; }).length;
+  if (!k) { $('fm-status').innerHTML = '<p class="teks-redup teks-kecil">' + angka(lengkap) + ' dari ' + angka(total) + ' KKMP sudah lengkap kelima bagiannya. Pilih KKMP untuk mulai mengisi.</p>'; return; }
+  const chip = function (ok, teks) { return lencana(teks, ok ? 'ln-sukses' : 'ln-netral', ok ? 'check_circle' : 'pending'); };
+  $('fm-status').innerHTML = '<div class="fm-chip">' + chip(k.usaha, 'Jenis Usaha') + chip(k.pendampingan, 'Pendampingan') + chip(k.kemitraan > 0, 'Kerja Sama (' + k.kemitraan + ')') +
+    chip(k.akta, 'Akta Pendirian') + chip(k.pengurus > 0, 'Pengurus (' + k.pengurus + ')') + '</div>';
+}
+function gantiKopForm() {
+  const baru = $('fm-kop').value, lama = S.fm.idKop;
+  if (baru === lama) return;
+  const lanjut = function () { if (baru) muatFormKop(baru); else { S.fm.idKop = ''; $('form-kkmp').hidden = true; statusForm(); } };
+  if (!fmKotor()) return lanjut();
+  konfirmasi({ ikon: 'warning', judul: 'Tinggalkan perubahan?', teks: 'Perubahan pada <b>' + esc(namaKopForm(lama)) + '</b> belum disimpan dan akan hilang.', sub: 'Data yang belum disimpan tidak dapat dipulihkan', tombol: 'Tinggalkan' }).then(function (ok) {
+    if (ok) lanjut(); else { isiOpsiKopForm(); $('fm-kop').value = lama; }
+  });
+}
+function namaKopForm(id) { const k = S.fm.daftar.filter(function (x) { return x.ID === id; })[0]; return k ? k.NamaKKMP : 'KKMP ini'; }
+function muatFormKop(id) {
+  S.fm.idKop = id; statusForm();
+  $('form-kkmp').hidden = true;
+  $('fm-info').textContent = 'Memuat data...';
+  const sel = $('fm-kop'); sel.disabled = true;
+  return panggil('formAmbil', id).then(function (d) {
+    if (S.fm.idKop !== id) return;
+    isiForm(d); $('form-kkmp').hidden = false;
+    S.fm.awal = JSON.stringify(kumpulkanForm()); infoForm(d);
+  }).catch(function (e) { toast(e.message, true); $('fm-status').innerHTML = '<div class="gagal" role="alert">' + esc(e.message) + '</div>'; })
+    .then(function () { sel.disabled = false; });
+}
+function infoForm(d) {
+  const t = [d.pendampingan, d.akta, d.usaha].filter(Boolean).map(function (x) { return x.TerakhirDiperbarui; }).filter(String).sort().pop();
+  const oleh = [d.pendampingan, d.akta].filter(Boolean).map(function (x) { return x.DiperbaruiOleh; }).filter(String)[0];
+  S.fm.infoAwal = t ? 'Terakhir diperbarui ' + t + (oleh ? ' oleh ' + oleh : '') + '.' : 'Belum ada data tersimpan untuk KKMP ini.';
+  $('fm-info').textContent = S.fm.infoAwal;
+}
+function isiForm(d) {
+  const u = d.usaha || {}, p = d.pendampingan || {}, a = d.akta || {};
+  $('fu-jenis').value = u.JenisUsaha || '';
+  $('fu-transaksi').value = rpFm(u.RekapTransaksi); $('fu-pokok').value = rpFm(u.SimpananPokok); $('fu-wajib').value = rpFm(u.SimpananWajib);
+  $('fu-l').value = digitFm(u.AnggotaL); $('fu-p').value = digitFm(u.AnggotaP); $('fu-pengurus').value = digitFm(u.JumlahPengurus); $('fu-pengawas').value = digitFm(u.JumlahPengawas);
+  $('fp-kur-total').value = digitFm(p.KURTotal); $('fp-kur-proses').value = digitFm(p.KURProses); $('fp-kur-setuju').value = digitFm(p.KURDisetujui); $('fp-kur-tolak').value = digitFm(p.KURDitolak);
+  $('fp-jenis').value = p.JenisBantuan || ''; $('fp-sumber').value = p.SumberBantuan || ''; $('fp-sarana').value = digitFm(p.BantuanSarana); $('fp-alat').value = digitFm(p.BantuanPeralatan);
+  $('fa-tgl').value = /^\d{4}-\d{2}-\d{2}$/.test(a.TanggalAkta || '') ? a.TanggalAkta : ''; $('fa-nomor').value = a.NomorAkta || '';
+  $('fm-mitra').innerHTML = ''; (d.kemitraan || []).forEach(function (m) { tambahMitra(m); });
+  $('fm-pengurus').innerHTML = ''; (d.pengurus || []).forEach(function (g) { tambahPengurus(g); });
+  if (!(d.kemitraan || []).length) tambahMitra();
+  if (!(d.pengurus || []).length) tambahPengurus();
+  hitungForm(); nomoriBaris();
+  $('form-kkmp').querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+}
+function opsiHtml(daftar, pilih, kosong) {
+  return (kosong ? '<option value="">' + kosong + '</option>' : '') + daftar.map(function (v) { return '<option value="' + esc(v) + '"' + (v === pilih ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+}
+function medanFm(id, label, isi) { return '<div class="medan"><label class="label" for="' + id + '">' + label + '</label>' + isi + '</div>'; }
+function tambahMitra(m, fokus) {
+  m = m || {}; const n = ++S.fm.n, id = 'fm-m' + n;
+  const el = document.createElement('div'); el.className = 'fm-baris'; el.setAttribute('data-baris', 'mitra');
+  el.innerHTML = '<div class="fm-baris-kepala"><b class="fm-baris-judul">Kerja sama</b><button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-baris>' + ik('delete') + '<span class="sr">Hapus baris kerja sama</span></button></div>' +
+    '<div class="fm-grid-4">' +
+    medanFm(id + '-pihak', 'Pihak/mitra kerja sama', '<input class="input" id="' + id + '-pihak" data-k="PihakMitra" list="dl-pihak" maxlength="150" value="' + esc(m.PihakMitra || '') + '" autocomplete="off">') +
+    medanFm(id + '-bidang', 'Bidang kerja sama', '<input class="input" id="' + id + '-bidang" data-k="BidangKerjaSama" list="dl-bidang" maxlength="150" value="' + esc(m.BidangKerjaSama || '') + '" autocomplete="off">') +
+    medanFm(id + '-bentuk', 'Bentuk kerja sama', '<input class="input" id="' + id + '-bentuk" data-k="BentukKerjaSama" maxlength="200" value="' + esc(m.BentukKerjaSama || '') + '" placeholder="Contoh: Kerja sama pasokan barang">') +
+    medanFm(id + '-status', 'Status kerja sama', '<select class="input" id="' + id + '-status" data-k="StatusKerjaSama">' + opsiHtml(S.fm.meta.statusKemitraan || [], m.StatusKerjaSama || '', 'Pilih status') + '</select>') +
+    '</div>';
+  $('fm-mitra').appendChild(el); nomoriBaris();
+  if (fokus) $(id + '-pihak').focus();
+}
+function tambahPengurus(g, fokus) {
+  g = g || {}; const n = ++S.fm.n, id = 'fm-g' + n, posisi = S.fm.meta.posisi || {};
+  const kat = g.KategoriJabatan || (g.Posisi && (posisi.Pengawas || []).indexOf(g.Posisi) > -1 ? 'Pengawas' : 'Pengurus Inti');
+  const el = document.createElement('div'); el.className = 'fm-baris'; el.setAttribute('data-baris', 'pengurus');
+  el.innerHTML = '<div class="fm-baris-kepala"><b class="fm-baris-judul">Pengurus</b><button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-baris>' + ik('delete') + '<span class="sr">Hapus baris pengurus</span></button></div>' +
+    '<div class="fm-grid-3">' +
+    medanFm(id + '-kat', 'Pengurus inti / pengawas', '<select class="input" id="' + id + '-kat" data-k="KategoriJabatan">' + opsiHtml(Object.keys(posisi), kat) + '</select>') +
+    medanFm(id + '-pos', 'Posisi', '<select class="input" id="' + id + '-pos" data-k="Posisi">' + opsiHtml(posisi[kat] || [], g.Posisi || '') + '</select>') +
+    medanFm(id + '-nama', 'Nama lengkap', '<input class="input" id="' + id + '-nama" data-k="NamaLengkap" maxlength="120" value="' + esc(g.NamaLengkap || '') + '" autocomplete="off">') +
+    medanFm(id + '-jk', 'Jenis kelamin', '<select class="input" id="' + id + '-jk" data-k="JenisKelamin">' + opsiHtml(S.fm.meta.jenisKelamin || [], g.JenisKelamin || '', 'Pilih') + '</select>') +
+    medanFm(id + '-hp', 'Nomor HP', '<input class="input" id="' + id + '-hp" data-k="NomorHP" type="tel" inputmode="tel" maxlength="16" value="' + esc(g.NomorHP || '') + '" placeholder="08xxxxxxxxxx" autocomplete="off">') +
+    medanFm(id + '-email', 'Email', '<input class="input" id="' + id + '-email" data-k="Email" type="email" maxlength="120" value="' + esc(g.Email || '') + '" autocomplete="off">') +
+    '</div>';
+  $('fm-pengurus').appendChild(el); nomoriBaris();
+  if (fokus) $(id + '-nama').focus();
+}
+function nomoriBaris() {
+  ['mitra', 'pengurus'].forEach(function (j) {
+    document.querySelectorAll('[data-baris="' + j + '"]').forEach(function (b, i) {
+      const pos = j === 'pengurus' ? b.querySelector('[data-k="Posisi"]').value : '';
+      b.querySelector('.fm-baris-judul').textContent = (j === 'mitra' ? 'Kerja sama ' : 'Pengurus ') + (i + 1) + (pos ? ' · ' + pos : '');
+      b.querySelector('[data-hapus-baris] .sr').textContent = 'Hapus ' + (j === 'mitra' ? 'kerja sama ' : 'pengurus ') + (i + 1);
+    });
+  });
+}
+function barisData(j) {
+  return Array.from(document.querySelectorAll('[data-baris="' + j + '"]')).map(function (b) {
+    const o = {}; b.querySelectorAll('[data-k]').forEach(function (el) { o[el.getAttribute('data-k')] = el.value.trim(); }); return o;
+  });
+}
+function kumpulkanForm() {
+  const v = function (id) { return $(id).value.trim(); }, dg = function (id) { return digitFm($(id).value); };
+  return { IDKoperasi: S.fm.idKop,
+    usaha: { JenisUsaha: v('fu-jenis'), RekapTransaksi: dg('fu-transaksi'), SimpananPokok: dg('fu-pokok'), SimpananWajib: dg('fu-wajib'), AnggotaL: dg('fu-l'), AnggotaP: dg('fu-p'), JumlahPengurus: dg('fu-pengurus'), JumlahPengawas: dg('fu-pengawas') },
+    pendampingan: { KURTotal: dg('fp-kur-total'), KURProses: dg('fp-kur-proses'), KURDisetujui: dg('fp-kur-setuju'), KURDitolak: dg('fp-kur-tolak'), JenisBantuan: v('fp-jenis'), SumberBantuan: v('fp-sumber'), BantuanSarana: dg('fp-sarana'), BantuanPeralatan: dg('fp-alat') },
+    akta: { TanggalAkta: v('fa-tgl'), NomorAkta: v('fa-nomor') },
+    kemitraan: barisData('mitra').filter(function (m) { return m.PihakMitra || m.BidangKerjaSama || m.BentukKerjaSama; }),
+    pengurus: barisData('pengurus').filter(function (g) { return g.NamaLengkap || g.NomorHP || g.Email; }) };
+}
+function hitungForm() {
+  const n = function (id) { const d = digitFm($(id).value); return d === '' ? null : Number(d); };
+  const jml = function (a, b) { return a === null && b === null ? null : (a || 0) + (b || 0); };
+  const simp = jml(n('fu-pokok'), n('fu-wajib')), ang = jml(n('fu-l'), n('fu-p'));
+  $('fu-simpanan').textContent = simp === null ? '–' : 'Rp ' + angka(simp);
+  $('fu-total').textContent = ang === null ? '–' : angka(ang) + ' orang';
+  const rinci = (n('fp-kur-proses') || 0) + (n('fp-kur-setuju') || 0) + (n('fp-kur-tolak') || 0);
+  const total = n('fp-kur-total') !== null ? n('fp-kur-total') : (rinci || null);
+  const t = total ? pct(n('fp-kur-setuju') || 0, total) : null;
+  $('fp-tingkat').textContent = t === null ? '–' : persen(t);
+  isiProgres($('fp-tingkat-bar'), t || 0);
+  const lebih = n('fp-kur-total') !== null && rinci > n('fp-kur-total');
+  ['fp-kur-proses', 'fp-kur-setuju', 'fp-kur-tolak'].forEach(function (id) { if (lebih) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid'); });
+  $('fp-kur-bantu').classList.toggle('teks-merah', lebih);
+}
+function tandaiFm() {
+  const kotor = fmKotor();
+  $('fm-info').textContent = kotor ? 'Ada perubahan yang belum disimpan.' : (S.fm.infoAwal || 'Belum ada perubahan.');
+  $('fm-info').classList.toggle('teks-merah', kotor);
+}
+function galatFm(el, pesan) { if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } toast(pesan, true); return false; }
+function validasiForm(d) {
+  $('form-kkmp').querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+  const p = d.pendampingan, rinci = ['KURProses', 'KURDisetujui', 'KURDitolak'].reduce(function (s, k) { return s + (Number(p[k]) || 0); }, 0);
+  if (p.KURTotal !== '' && rinci > Number(p.KURTotal)) return galatFm($('fp-kur-total'), 'Jumlah KUR dalam proses + disetujui + ditolak (' + rinci + ') melebihi total pengajuan (' + p.KURTotal + ').');
+  const mb = Array.from(document.querySelectorAll('[data-baris="mitra"]'));
+  for (let i = 0; i < mb.length; i++) {
+    const g = function (k) { return mb[i].querySelector('[data-k="' + k + '"]'); };
+    if (!g('PihakMitra').value.trim() && (g('BidangKerjaSama').value.trim() || g('BentukKerjaSama').value.trim())) return galatFm(g('PihakMitra'), 'Pihak/mitra pada kerja sama ' + (i + 1) + ' wajib diisi.');
+  }
+  const pb = Array.from(document.querySelectorAll('[data-baris="pengurus"]'));
+  for (let i = 0; i < pb.length; i++) {
+    const g = function (k) { return pb[i].querySelector('[data-k="' + k + '"]'); };
+    const nama = g('NamaLengkap').value.trim(), hp = g('NomorHP').value.replace(/[^\d+]/g, ''), em = g('Email').value.trim();
+    if (!nama && (hp || em)) return galatFm(g('NamaLengkap'), 'Nama lengkap pengurus ' + (i + 1) + ' wajib diisi.');
+    if (hp && !/^(\+62|62|0)8\d{7,12}$/.test(hp)) return galatFm(g('NomorHP'), 'Nomor HP pengurus ' + (i + 1) + ' tidak valid (contoh: 081234567890).');
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return galatFm(g('Email'), 'Email pengurus ' + (i + 1) + ' tidak valid.');
+  }
+  return true;
+}
+function simpanForm(e) {
+  e.preventDefault();
+  if (!S.fm.idKop) return toast('Pilih KKMP terlebih dahulu.', true);
+  const d = kumpulkanForm();
+  if (!validasiForm(d)) return;
+  const btn = $('fm-simpan'); sibuk(btn, true, 'Menyimpan...');
+  panggil('formSimpan', d).then(function (r) {
+    S.fm.awal = JSON.stringify(kumpulkanForm());
+    S.fm.infoAwal = 'Tersimpan ' + r.waktu + ' oleh ' + r.oleh + '.'; tandaiFm();
+    const k = S.fm.daftar.filter(function (x) { return x.ID === d.IDKoperasi; })[0];
+    const isi = function (o) { return Object.keys(o).some(function (x) { return o[x] !== ''; }); };
+    if (k) { k.usaha = k.usaha || isi(d.usaha); k.pendampingan = k.pendampingan || isi(d.pendampingan); k.kemitraan = d.kemitraan.length; k.pengurus = d.pengurus.length; k.akta = !!d.akta.NomorAkta; }
+    isiOpsiKopForm(); statusForm();
+    S.ad.pdp = null; S.ad.pgr = null; S.ad.ush = null; tandaiBasi();
+    toast('Data ' + namaKopForm(d.IDKoperasi) + ' tersimpan.');
+  }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+function resetForm() {
+  if (!fmKotor()) return toast('Tidak ada perubahan untuk dibatalkan.');
+  konfirmasi({ ikon: 'undo', judul: 'Batalkan perubahan?', teks: 'Isian form dikembalikan ke data terakhir yang tersimpan.', sub: 'Data yang belum disimpan tidak dapat dipulihkan', tombol: 'Batalkan Perubahan' }).then(function (ok) { if (ok) muatFormKop(S.fm.idKop); });
+}
+function isiStandarPengurus() {
+  const posisi = S.fm.meta.posisi || {};
+  document.querySelectorAll('[data-baris="pengurus"]').forEach(function (b) {
+    const kosong = Array.from(b.querySelectorAll('input[data-k]')).every(function (el) { return !el.value.trim(); });
+    if (kosong) b.remove();
+  });
+  const ada = barisData('pengurus').map(function (g) { return g.Posisi; });
+  let tambah = 0;
+  FM_STANDAR.forEach(function (pos) {
+    const i = ada.indexOf(pos);
+    if (i > -1) { ada.splice(i, 1); return; }
+    tambahPengurus({ Posisi: pos, KategoriJabatan: (posisi.Pengawas || []).indexOf(pos) > -1 ? 'Pengawas' : 'Pengurus Inti' }); tambah++;
+  });
+  nomoriBaris(); tandaiFm();
+  toast(tambah ? tambah + ' baris posisi standar ditambahkan. Lengkapi nama dan kontaknya.' : 'Seluruh posisi standar sudah tersedia.');
+}
+function keluarForm() {
+  const lanjut = function () { S.fm.idKop = ''; S.fm.awal = ''; $('form-kkmp').hidden = true; keluar(); };
+  if (!fmKotor()) return lanjut();
+  konfirmasi({ ikon: 'warning', judul: 'Keluar tanpa menyimpan?', teks: 'Perubahan pada <b>' + esc(namaKopForm(S.fm.idKop)) + '</b> belum disimpan.', sub: 'Data yang belum disimpan tidak dapat dipulihkan', tombol: 'Keluar' }).then(function (ok) { if (ok) lanjut(); });
+}
+function keAdminDariForm() {
+  const lanjut = function () { bukaLogin('pendampingan'); };
+  if (!fmKotor()) return lanjut();
+  konfirmasi({ ikon: 'warning', judul: 'Tinggalkan form?', teks: 'Perubahan pada <b>' + esc(namaKopForm(S.fm.idKop)) + '</b> belum disimpan dan akan hilang.', sub: 'Data yang belum disimpan tidak dapat dipulihkan', tombol: 'Tinggalkan' }).then(function (ok) { if (ok) { S.fm.awal = JSON.stringify(kumpulkanForm()); lanjut(); } });
+}
+function pasangEventForm() {
+  $('fm-kec').addEventListener('change', function () { isiOpsiKopForm(); });
+  $('fm-kop').addEventListener('change', gantiKopForm);
+  $('form-kkmp').addEventListener('submit', simpanForm);
+  $('form-kkmp').addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.classList.contains('fm-rp')) { const ujung = t.selectionStart === t.value.length; t.value = rpFm(t.value); if (ujung) t.setSelectionRange(t.value.length, t.value.length); }
+    else if (t.classList.contains('fm-angka')) t.value = digitFm(t.value);
+    if (t.hasAttribute('aria-invalid') && !/^fp-kur/.test(t.id)) t.removeAttribute('aria-invalid');
+    hitungForm(); tandaiFm();
+  });
+  $('form-kkmp').addEventListener('change', function (e) {
+    const t = e.target;
+    if (t.getAttribute('data-k') === 'KategoriJabatan') {
+      const pos = t.closest('.fm-baris').querySelector('[data-k="Posisi"]');
+      pos.innerHTML = opsiHtml((S.fm.meta.posisi || {})[t.value] || [], '');
+    }
+    if (t.getAttribute('data-k') === 'KategoriJabatan' || t.getAttribute('data-k') === 'Posisi') nomoriBaris();
+    tandaiFm();
+  });
+  $('form-kkmp').addEventListener('click', function (e) {
+    const h = e.target.closest('[data-hapus-baris]'); if (!h) return;
+    const b = h.closest('.fm-baris'), wadah = b.parentNode;
+    const ke = b.nextElementSibling || b.previousElementSibling;
+    b.remove(); nomoriBaris(); tandaiFm();
+    const f = ke ? ke.querySelector('input, select') : (wadah.id === 'fm-mitra' ? $('fm-mitra-tambah') : $('fm-pengurus-tambah'));
+    if (f) f.focus();
+  });
+  $('fm-mitra-tambah').addEventListener('click', function () { if (document.querySelectorAll('[data-baris="mitra"]').length >= 50) return toast('Maksimal 50 data kerja sama per KKMP.', true); tambahMitra(null, true); });
+  $('fm-pengurus-tambah').addEventListener('click', function () { if (document.querySelectorAll('[data-baris="pengurus"]').length >= 40) return toast('Maksimal 40 data pengurus per KKMP.', true); tambahPengurus(null, true); });
+  $('fm-pengurus-standar').addEventListener('click', isiStandarPengurus);
+  $('fm-reset').addEventListener('click', resetForm);
+  $('fm-keluar').addEventListener('click', keluarForm);
+  $('fm-ke-admin').addEventListener('click', keAdminDariForm);
+  window.addEventListener('beforeunload', function (e) { if (!$('app-form').hidden && fmKotor()) { e.preventDefault(); e.returnValue = ''; } });
+}
+// ===== AKHIR BLOK: M17_FORM_INPUT_KKMP =====
+
+
+// ===== BLOK: M17_ADMIN_PENDAMPINGAN_PENGURUS =====
+S.st.pdp = { hal: 1, per: 10 }; S.st.pgr = { hal: 1, per: 10 };
+function bukaFormDariAdmin(idKop) { S.fm.pilih = idKop || ''; masukForm(); }
+function sel0(v) { return v === '' || v === null || v === undefined ? '<span class="teks-redup">–</span>' : esc(v); }
+const KELAS_STATUS_MITRA = { 'Aktif': 'ln-sukses', 'Dalam Proses': 'ln-perhatian', 'Selesai': 'ln-info', 'Tidak Aktif': 'ln-netral' };
+function muatPdp(paksa) {
+  if (S.ad.pdp && !paksa) return renderPdp();
+  $('pdp-body').innerHTML = '<tr><td colspan="13" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listPendampingan').then(function (d) { S.ad.pdp = d; renderPdp(); }).catch(function (e) { gagalTabel('pdp-body', 13, e); });
+}
+function renderPdp() {
+  const semua = S.ad.pdp || [], st = S.st.pdp, kec = $('pdp-filter-kec').value, q = $('pdp-cari').value.trim().toLowerCase();
+  const jml = function (k) { return semua.reduce(function (s, r) { return s + (Number(r[k]) || 0); }, 0); };
+  const kur = jml('KURTotal'), setuju = jml('KURDisetujui');
+  $('pdp-terdaftar').textContent = 'Terdata: ' + semua.length + ' KKMP';
+  $('pdp-kur').textContent = angka(kur); $('pdp-setuju').textContent = angka(setuju); $('pdp-tingkat').textContent = persen(pct(setuju, kur));
+  $('pdp-bantuan').textContent = angka(jml('BantuanSarana') + jml('BantuanPeralatan'));
+  $('pdp-mitra').textContent = angka(semua.reduce(function (s, r) { return s + r.kemitraan.filter(function (m) { return m.StatusKerjaSama === 'Aktif'; }).length; }, 0));
+  const rows = semua.filter(function (r) {
+    if (kec && r.Kecamatan !== kec) return false;
+    if (!q) return true;
+    return [r.NamaKKMP, r.Kelurahan, r.Kecamatan, r.JenisBantuan, r.SumberBantuan].concat(r.kemitraan.map(function (m) { return m.PihakMitra + ' ' + m.BidangKerjaSama + ' ' + m.BentukKerjaSama; })).join(' ').toLowerCase().indexOf(q) > -1;
+  });
+  batasHal(st, rows.length, st.per);
+  const awal = (st.hal - 1) * st.per, admin = S.peran === 'Admin';
+  $('pdp-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
+    const mitra = r.kemitraan.length ? '<ul class="fm-sel-daftar">' + r.kemitraan.map(function (m) {
+      return '<li><b>' + esc(m.PihakMitra) + '</b>' + (m.BidangKerjaSama ? ' · ' + esc(m.BidangKerjaSama) : '') + (m.StatusKerjaSama ? ' ' + lencana(m.StatusKerjaSama, KELAS_STATUS_MITRA[m.StatusKerjaSama] || 'ln-netral') : '') +
+        (m.BentukKerjaSama ? '<span class="sel-sub">' + esc(m.BentukKerjaSama) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>' : '<span class="teks-redup">–</span>';
+    return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kecamatan) + '</span></td>' +
+      '<td class="tc">' + sel0(r.TotalAnggota === '' ? '' : angka(r.TotalAnggota)) + '</td><td class="tc">' + sel0(r.KURTotal) + '</td><td class="tc">' + sel0(r.KURProses) + '</td><td class="tc">' + sel0(r.KURDisetujui) + '</td><td class="tc">' + sel0(r.KURDitolak) + '</td>' +
+      '<td class="tc nowrap">' + (r.TingkatPersetujuan === '' ? '<span class="teks-redup">–</span>' : persen(r.TingkatPersetujuan)) + '</td>' +
+      '<td>' + sel0(r.JenisBantuan) + (r.SumberBantuan ? '<span class="sel-sub">' + esc(r.SumberBantuan) + '</span>' : '') + '</td>' +
+      '<td class="tc nowrap">' + sel0(r.BantuanSarana) + ' / ' + sel0(r.BantuanPeralatan) + '</td><td class="fm-sel-lebar">' + mitra + '</td>' +
+      '<td class="nowrap teks-kecil">' + sel0(r.TerakhirDiperbarui) + (r.DiperbaruiOleh ? '<span class="sel-sub">' + esc(r.DiperbaruiOleh) + '</span>' : '') + '</td>' +
+      '<td class="tc kop-aksi-sel">' + (admin ? tombolAksi('data-ubah-pdp', 'data-hapus-pdp', r.IDKoperasi, 'data pendampingan ' + r.NamaKKMP) : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="13" class="sel-kosong">' + (semua.length ? 'Data pendampingan tidak ditemukan.' : 'Belum ada data pendampingan. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
+  $('pdp-info').textContent = infoRentang(awal, st.per, rows.length, 'KKMP');
+  paginasi('pdp-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderPdp(); });
+}
+function muatPgr(paksa) {
+  if (S.ad.pgr && !paksa) return renderPgr();
+  $('pgr-body').innerHTML = '<tr><td colspan="6" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listPengurus').then(function (d) { S.ad.pgr = d; renderPgr(); }).catch(function (e) { gagalTabel('pgr-body', 6, e); });
+}
+function tglAkta(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : (t || ''); }
+function renderPgr() {
+  const semua = S.ad.pgr || [], st = S.st.pgr, kec = $('pgr-filter-kec').value, q = $('pgr-cari').value.trim().toLowerCase();
+  const hitung = function (kat) { return semua.reduce(function (s, r) { return s + r.pengurus.filter(function (g) { return g.KategoriJabatan === kat; }).length; }, 0); };
+  $('pgr-terdaftar').textContent = 'Terdata: ' + semua.length + ' KKMP';
+  $('pgr-kkmp').textContent = angka(semua.length); $('pgr-akta').textContent = angka(semua.filter(function (r) { return r.NomorAkta; }).length);
+  $('pgr-inti').textContent = angka(hitung('Pengurus Inti')); $('pgr-pengawas').textContent = angka(hitung('Pengawas'));
+  const rows = semua.filter(function (r) {
+    if (kec && r.Kecamatan !== kec) return false;
+    if (!q) return true;
+    return [r.NamaKKMP, r.Kelurahan, r.Kecamatan, r.NomorAkta].concat(r.pengurus.map(function (g) { return g.NamaLengkap + ' ' + g.Posisi; })).join(' ').toLowerCase().indexOf(q) > -1;
+  });
+  batasHal(st, rows.length, st.per);
+  const awal = (st.hal - 1) * st.per, admin = S.peran === 'Admin';
+  $('pgr-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
+    const daftar = r.pengurus.length ? '<ul class="fm-sel-daftar">' + r.pengurus.map(function (g) {
+      const kontak = [g.NomorHP, g.Email].filter(String).map(esc).join(' · ');
+      return '<li><b>' + esc(g.Posisi) + ':</b> ' + esc(g.NamaLengkap) + (g.JenisKelamin ? ' <span class="teks-redup">(' + (g.JenisKelamin === 'Perempuan' ? 'P' : 'L') + ')</span>' : '') + (kontak ? '<span class="sel-sub">' + kontak + '</span>' : '') + '</li>';
+    }).join('') + '</ul>' : '<span class="teks-redup">Belum ada pengurus.</span>';
+    return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kecamatan) + '</span></td>' +
+      '<td class="nowrap">' + (r.NomorAkta || r.TanggalAkta ? sel0(r.NomorAkta) + (r.TanggalAkta ? '<span class="sel-sub">' + esc(tglAkta(r.TanggalAkta)) + '</span>' : '') : '<span class="teks-redup">–</span>') + '</td>' +
+      '<td class="fm-sel-lebar">' + daftar + '</td><td class="nowrap teks-kecil">' + sel0(r.TerakhirDiperbarui) + (r.DiperbaruiOleh ? '<span class="sel-sub">' + esc(r.DiperbaruiOleh) + '</span>' : '') + '</td>' +
+      '<td class="tc kop-aksi-sel">' + (admin ? tombolAksi('data-ubah-pgr', 'data-hapus-pgr', r.IDKoperasi, 'data pengurus ' + r.NamaKKMP) : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="sel-kosong">' + (semua.length ? 'Data pengurus tidak ditemukan.' : 'Belum ada data pengurus. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
+  $('pgr-info').textContent = infoRentang(awal, st.per, rows.length, 'KKMP');
+  paginasi('pgr-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderPgr(); });
+}
+function hapusFormKop(bagian, idKop) {
+  const daftar = bagian === 'pendampingan' ? S.ad.pdp : S.ad.pgr, r = (daftar || []).filter(function (x) { return x.IDKoperasi === idKop; })[0]; if (!r) return;
+  konfirmasi({ ikon: 'delete_forever', judul: bagian === 'pendampingan' ? 'Hapus Data Pendampingan?' : 'Hapus Data Pengurus?',
+    teks: (bagian === 'pendampingan' ? 'Data KUR, bantuan, dan seluruh kerja sama' : 'Akta pendirian dan seluruh data diri pengurus') + ' milik <b>' + esc(r.NamaKKMP) + '</b> akan dihapus permanen.' }).then(function (ok) {
+    if (!ok) return;
+    panggil('hapusDataFormKop', idKop, bagian).then(function () {
+      if (bagian === 'pendampingan') { S.ad.pdp = S.ad.pdp.filter(function (x) { return x.IDKoperasi !== idKop; }); renderPdp(); }
+      else { S.ad.pgr = S.ad.pgr.filter(function (x) { return x.IDKoperasi !== idKop; }); renderPgr(); }
+      tandaiBasi(); toast('Data ' + bagian + ' ' + r.NamaKKMP + ' dihapus.');
+    }).catch(function (err) { toast(err.message, true); });
+  });
+}
+// Ekspor mengikuti tata letak FORM_TAMBAHAN: satu KKMP bisa beberapa baris; No hanya di baris pertama.
+function eksporPdpXlsx(btn) {
+  sibuk(btn, true, 'Menyiapkan...');
+  panggil('eksporPendampingan').then(function (d) {
+    const baris = {}, n0 = function (v) { return v === '' || v === null || v === undefined ? '' : Number(v); };
+    baris[2] = { tinggi: 17.5, sel: [{ k: 1, v: d.judul, s: 1 }] };
+    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Total\nAnggota', 'Jumlah Anggota Mengajukan\nKredit Usaha Rakyat (KUR)', '', '', '', '', 'Jumlah Anggota Mendapatkan\nBantuan Sarana Usaha / Alat', '', '', '', 'Data Kerja Sama dan Kemitraan KKMP', '', '', ''];
+    const h2 = ['', '', '', '', '', 'Total Pengajuan', 'Dalam Proses', 'Disetujui', 'Ditolak', 'Tingkat Persetujuan (%)', 'Jenis\nBantuan', 'Sumber', 'Bantuan\nSarana Usaha (Anggota)', 'Bantuan\nPeralatan Usaha\n(Anggota)', 'Pihak/Mitra Kerja Sama', 'Bidang Kerja Sama', 'Bentuk Kerja Sama', 'Status Kerja Sama'];
+    baris[4] = { tinggi: 28, sel: h1.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    baris[5] = { tinggi: 40.5, sel: h2.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    let r0 = 6;
+    d.rows.forEach(function (r, i) {
+      const mitra = r.kemitraan.length ? r.kemitraan : [{}];
+      mitra.forEach(function (m, j) {
+        const sel = [{ k: 2, v: r.Kecamatan, s: 8 }, { k: 3, v: r.Kelurahan, s: 8 }, { k: 4, v: r.NamaKKMP, s: 8 },
+          { k: 15, v: m.PihakMitra || '', s: 8 }, { k: 16, v: m.BidangKerjaSama || '', s: 8 }, { k: 17, v: m.BentukKerjaSama || '', s: 4 }, { k: 18, v: m.StatusKerjaSama || '', s: 3 }];
+        if (j === 0) {
+          sel.push({ k: 1, v: i + 1, t: 'n', s: 3 });
+          [['TotalAnggota', 5], ['KURTotal', 6], ['KURProses', 7], ['KURDisetujui', 8], ['KURDitolak', 9], ['TingkatPersetujuan', 10], ['BantuanSarana', 13], ['BantuanPeralatan', 14]].forEach(function (x) {
+            const v = n0(r[x[0]]); sel.push(v === '' ? { k: x[1], v: '', s: 3 } : { k: x[1], v: v, t: 'n', s: 3 });
+          });
+          sel.push({ k: 11, v: r.JenisBantuan, s: 4 }, { k: 12, v: r.SumberBantuan, s: 4 });
+        }
+        sel.sort(function (a, b) { return a.k - b.k; });
+        baris[r0++] = { tinggi: 20, sel: sel };
+      });
+    });
+    const lembar = { nama: 'PENDAMPINGAN', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 12, 13.63, 13.63, 13.63, 13.63, 14, 22, 18, 14, 17.63, 16.82, 24.82, 27.82, 13.63],
+      gabung: ['B2:S2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:K4', 'L4:O4', 'P4:S4'], baris: baris };
+    unduhBlob(XLSX_MINI.buat([lembar]), d.nama);
+    toast('Data pendampingan ' + d.rows.length + ' KKMP diunduh (' + d.nama + ').');
+  }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+function eksporPgrXlsx(btn) {
+  sibuk(btn, true, 'Menyiapkan...');
+  panggil('eksporPengurus').then(function (d) {
+    const baris = {};
+    baris[2] = { tinggi: 17.5, sel: [{ k: 1, v: d.judul, s: 1 }] };
+    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Akta Pendirian Koperasi', '', 'Nama Lengkap', 'Jenis Kelamin', 'Jabatan', '', 'NOMOR HP', 'EMAIL'];
+    const h2 = ['', '', '', '', 'Tanggal', 'Nomor', '', '', 'Pengurus Inti / Pengawas', 'Posisi', '', ''];
+    baris[4] = { tinggi: 28, sel: h1.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    baris[5] = { tinggi: 40.5, sel: h2.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
+    let r0 = 6;
+    d.rows.forEach(function (r, i) {
+      const daftar = r.pengurus.length ? r.pengurus : [{}];
+      daftar.forEach(function (g, j) {
+        const sel = [];
+        if (j === 0) sel.push({ k: 1, v: i + 1, t: 'n', s: 3 });
+        sel.push({ k: 2, v: r.Kecamatan, s: 8 }, { k: 3, v: r.Kelurahan, s: 8 }, { k: 4, v: r.NamaKKMP, s: 8 });
+        if (j === 0) sel.push({ k: 5, v: r.TanggalAkta ? tglAkta(r.TanggalAkta) : '', s: 3 }, { k: 6, v: r.NomorAkta, s: 3 });
+        sel.push({ k: 7, v: g.NamaLengkap || '', s: 8 }, { k: 8, v: g.JenisKelamin || '', s: 3 }, { k: 9, v: g.KategoriJabatan || '', s: 8 }, { k: 10, v: g.Posisi || '', s: 8 },
+          { k: 11, v: g.NomorHP || '', s: 3 }, { k: 12, v: g.Email || '', s: 8 });
+        baris[r0++] = { tinggi: 20, sel: sel };
+      });
+    });
+    const lembar = { nama: 'DATA DIRI', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 16, 18, 28, 13, 25.54, 26.73, 16, 28],
+      gabung: ['B2:M2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:G4', 'H4:H5', 'I4:I5', 'J4:K4', 'L4:L5', 'M4:M5'], baris: baris };
+    unduhBlob(XLSX_MINI.buat([lembar]), d.nama);
+    toast('Data pengurus ' + d.rows.length + ' KKMP diunduh (' + d.nama + ').');
+  }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
+}
+function pasangEventPdpPgr() {
+  $('pdp-ekspor').addEventListener('click', function () { eksporPdpXlsx(this); });
+  $('pgr-ekspor').addEventListener('click', function () { eksporPgrXlsx(this); });
+  $('pdp-filter-kec').addEventListener('change', function () { S.st.pdp.hal = 1; renderPdp(); });
+  $('pgr-filter-kec').addEventListener('change', function () { S.st.pgr.hal = 1; renderPgr(); });
+  $('pdp-cari').addEventListener('input', tunda(function () { S.st.pdp.hal = 1; renderPdp(); }));
+  $('pgr-cari').addEventListener('input', tunda(function () { S.st.pgr.hal = 1; renderPgr(); }));
+  document.querySelectorAll('[data-buka-form]').forEach(function (b) { b.addEventListener('click', function () { bukaFormDariAdmin(''); }); });
+}
+// Ringkasan publik (agregat saja: tanpa data per KKMP & tanpa data pribadi)
+function renderPdpPublik(d) {
+  const p = d.pendampingan || { kkmp: 0, kurTotal: 0, kurProses: 0, kurDisetujui: 0, kurDitolak: 0, tingkat: 0, bantuanSarana: 0, bantuanPeralatan: 0, kemitraan: 0, kemitraanAktif: 0, kkmpBermitra: 0 };
+  if (!$('db-pdp-kur')) return;
+  $('db-pdp-tingkat').textContent = persen(p.tingkat); $('db-pdp-kur').textContent = angka(p.kurTotal);
+  $('db-pdp-setuju').textContent = angka(p.kurDisetujui); $('db-pdp-proses').textContent = angka(p.kurProses); $('db-pdp-tolak').textContent = angka(p.kurDitolak);
+  const t = p.kurTotal || 0;
+  [['db-pdp-bar-setuju', p.kurDisetujui], ['db-pdp-bar-proses', p.kurProses], ['db-pdp-bar-tolak', p.kurDitolak]].forEach(function (x) { $(x[0]).style.width = (t ? pct(x[1], t) : 0) + '%'; });
+  $('db-pdp-sarana').textContent = angka(p.bantuanSarana); $('db-pdp-alat').textContent = angka(p.bantuanPeralatan);
+  $('db-pdp-mitra').textContent = angka(p.kemitraan); $('db-pdp-aktif').textContent = angka(p.kemitraanAktif);
+  $('db-pdp-mitra-ket').textContent = 'Kerja sama & kemitraan' + (p.kkmpBermitra ? ' di ' + angka(p.kkmpBermitra) + ' KKMP' : '');
+  $('db-pdp-ket').textContent = p.kkmp || p.kemitraan ? 'Dari ' + angka(p.kkmp) + ' KKMP yang telah mendata pendampingan anggota. Persentase persetujuan dihitung dari total pengajuan KUR.' : 'Belum ada data pendampingan.';
+}
+// ===== AKHIR BLOK: M17_ADMIN_PENDAMPINGAN_PENGURUS =====
+
+
 // ===== BLOK: M14_HASIL_VERVAL (PRIVAT) =====
 // IKON_LAIN:add_circle,sync,content_copy,table_view,upload_file,attach_file,picture_as_pdf,download,photo_library,sticky_note_2,open_in_full,image_not_supported,bar_chart,donut_large,verified,rule,cancel,task_alt,draft,block,check_circle,pending,add_a_photo,error,visibility,edit,delete,add_task,close
 // Semua data & foto diambil lewat API yang diperiksa sesinya di server. Menu yang disembunyikan di sini
 // hanya kenyamanan tampilan; pembatasan sebenarnya ada di backend (cekSesi per peran).
 const AKSES_AD = {
-  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], usaha: ['Admin', 'Akses Monitoring'], lahan: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'],
+  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], usaha: ['Admin', 'Akses Monitoring'], lahan: ['Admin', 'Akses Monitoring'], pendampingan: ['Admin', 'Akses Monitoring'], pengurus: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'],
   'verval-rekap': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-daftar': ['Admin', 'Petugas Verval', 'Akses Monitoring'],
   'verval-detail': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-input': ['Admin', 'Petugas Verval']
 };
@@ -2509,7 +2983,8 @@ function terapkanAksesMenu() {
   // Data Koperasi: Akses Monitoring hanya melihat & mengunduh (tanpa impor/tambah/ubah/hapus)
   const kelolaKop = S.peran === 'Admin';
   ['kop-impor', 'kop-tambah', 'ush-impor', 'ush-tambah', 'lhn-impor', 'lhn-tambah'].forEach(function (id) { $(id).hidden = !kelolaKop; });
-  ['ad-koperasi', 'ad-usaha', 'ad-lahan'].forEach(function (id) { $(id).classList.toggle('baca-saja', !kelolaKop); });
+  ['ad-koperasi', 'ad-usaha', 'ad-lahan', 'ad-pendampingan', 'ad-pengurus'].forEach(function (id) { $(id).classList.toggle('baca-saja', !kelolaKop); });
+  document.querySelectorAll('[data-buka-form]').forEach(function (b) { b.hidden = !kelolaKop; });
   document.querySelectorAll('[data-ad="verval-input"]').forEach(function (a) { if (!a.closest('#ad-nav')) a.hidden = !bolehAd('verval-input'); });
 }
 const KES_KELAS = { 'Layak Digunakan': ['ln-sukses', 'verified', 'kes-layak'], 'Layak Digunakan dengan Catatan': ['ln-perhatian', 'rule', 'kes-catatan'], 'Belum Layak': ['ln-bahaya', 'cancel', 'kes-belum'] };
@@ -3208,7 +3683,7 @@ function renderPengguna() {
   $('usr-body').innerHTML = rows.length ? rows.map(function (u, i) {
     const saya = u.ID === S.penggunaId;
     return '<tr><td class="sel-no">' + (i + 1) + '</td><td class="sel-utama nowrap">' + esc(u.NamaLengkap) + (saya ? ' <span class="lencana ln-info lencana-kecil">Anda</span>' : '') + '</td><td class="sel-mono">' + esc(u.Username) + '</td>' +
-      '<td>' + lencana(u.Role, u.Role === 'Admin' ? 'ln-merah' : u.Role === 'Petugas Verval' ? 'ln-info' : 'ln-teal') + '</td><td class="tc">' + (u.Aktif === 'Tidak' ? lencana('Dicabut', 'ln-bahaya', 'block') : lencana('Aktif', 'ln-sukses', 'check_circle')) + '</td>' +
+      '<td>' + lencana(u.Role, u.Role === 'Admin' ? 'ln-merah' : u.Role === 'Petugas Verval' ? 'ln-info' : u.Role === 'Pendamping' ? 'ln-perhatian' : 'ln-teal') + '</td><td class="tc">' + (u.Aktif === 'Tidak' ? lencana('Dicabut', 'ln-bahaya', 'block') : lencana('Aktif', 'ln-sukses', 'check_circle')) + '</td>' +
       '<td class="nowrap">' + tglBln(u.Dibuat) + '</td><td class="tc"><div class="aksi-sel"><button type="button" class="btn btn-ikon btn-hantu btn-kecil" data-ubah-usr="' + esc(u.ID) + '" aria-label="Ubah pengguna ' + esc(u.Username) + '">' + ik('edit') + '</button>' +
       (saya ? '' : '<button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-usr="' + esc(u.ID) + '" aria-label="Hapus pengguna ' + esc(u.Username) + '">' + ik('delete') + '</button>') + '</div></td></tr>';
   }).join('') : '<tr><td colspan="7" class="sel-kosong">Belum ada pengguna.</td></tr>';
@@ -3385,6 +3860,7 @@ function pasangEvent() {
     const aksi = [
       ['data-ubah-kop', formKop], ['data-hapus-kop', hapusKop], ['data-ubah-rat', formRat], ['data-hapus-rat', hapusRat],
       ['data-ubah-ush', formUsaha], ['data-hapus-ush', hapusUsahaData], ['data-ubah-lhn', formLahan], ['data-hapus-lhn', hapusLahanData],
+      ['data-ubah-pdp', bukaFormDariAdmin], ['data-hapus-pdp', function (id) { hapusFormKop('pendampingan', id); }], ['data-ubah-pgr', bukaFormDariAdmin], ['data-hapus-pgr', function (id) { hapusFormKop('pengurus', id); }],
       ['data-ubah-ger', formGerai], ['data-hapus-ger', hapusGer], ['data-ubah-kb', formKb], ['data-hapus-kb', hapusKb], ['data-salin-kb', salinTautanKb],
       ['data-ubah-kp', formKp], ['data-hapus-kp', hapusKp], ['data-ubah-sl', formSlider], ['data-hapus-sl', hapusSl],
       ['data-ubah-ig', formIg], ['data-hapus-ig', hapusIg], ['data-ps', pilihPesan]
@@ -3489,6 +3965,7 @@ function pasangEvent() {
   $('kop-cari').addEventListener('input', tunda(function () { S.st.kop.hal = 1; renderKop(); }));
   $('form-koperasi').addEventListener('submit', simpanKop);
   pasangEventKop();
+  pasangEventForm(); pasangEventPdpPgr();
   $('rat-tambah').addEventListener('click', function () { formRat(''); });
   ['rat-filter-tahun', 'rat-filter-status'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rat.hal = 1; renderRat(); }); });
   $('rat-cari').addEventListener('input', tunda(function () { S.st.rat.hal = 1; renderRat(); }));
@@ -3572,7 +4049,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.03-1';
+const VERSI_UI = '2026.12.07-1';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
@@ -3624,6 +4101,7 @@ function cekVersi(versiServer) {
       if (S.galatMuat) tampilGalatMuat('<b>Data portal gagal dimuat:</b> ' + esc(S.galatMuat));
       else cekVersi(S.versiServer);
       if (galat) tampilGalatMuat('<b>Sebagian fungsi gagal dijalankan:</b> ' + esc(galat.message) + '. Kemungkinan Index.html dan Script.html berasal dari versi berbeda.');
+      if (diHalamanForm() || p.hal === 'form') return bukaForm(p.kop);
       if (p.hal === 'verval') return bukaLogin('verval-rekap');
       if (p.hal === 'ekspor') return bukaLogin('ekspor-koperasi');
       if (p.hal === 'login' || p.hal === 'admin') return bukaLogin();

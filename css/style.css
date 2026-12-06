@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.03-1'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.07-1'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -1303,3 +1303,56 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
   .banner-vrv-ikon { display: none; } /* ikon kartu Hasil Verval disembunyikan di HP */
 }
 /* ===== AKHIR BLOK: ASISTEN_MOBILE ===== */
+
+/* ===== BLOK: FORM_INPUT_KKMP ===== */
+.form-app { min-height: 100vh; background: var(--bg); }
+.fm-header::before { width: 100%; }
+.fm-main { width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; outline: none; }
+.fm-pilih .form-grid { margin-top: 12px; }
+.fm-status { margin-top: 12px; min-height: 22px; }
+.fm-chip { display: flex; flex-wrap: wrap; gap: 6px; }
+.fm-form { display: flex; flex-direction: column; gap: 16px; }
+.fm-form .kf-grup { background: var(--surface); padding: 18px; }
+.fm-subjudul { margin: 4px 0 0; font-size: 14px; font-weight: 800; color: var(--teks-2); }
+.fm-grid-4, .fm-grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.fm-tingkat { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--garis); border-radius: var(--r-m); background: var(--surface-2); font-size: 13.5px; color: var(--teks-2); }
+.fm-tingkat b { font-size: 18px; color: var(--teks); min-width: 56px; }
+.fm-tingkat .progres { margin: 0; }
+.fm-daftar { display: flex; flex-direction: column; gap: 12px; }
+.fm-baris { padding: 12px 14px 14px; border: 1px solid var(--garis); border-left: 3px solid var(--merah); border-radius: var(--r-m); background: var(--surface-2); min-width: 0; }
+.fm-baris-kepala { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fm-baris-judul { font-size: 13.5px; color: var(--teks); overflow-wrap: anywhere; }
+.fm-privat { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--r-m); background: var(--kuning-lembut); color: var(--kuning-teks); font-size: 13px; line-height: 1.45; }
+.fm-privat .ik { font-size: 18px; }
+.fm-aksi { margin-top: 4px; }
+.fm-aksi #fm-info.teks-merah { font-weight: 700; }
+.fm-form [aria-invalid="true"] { border-color: var(--merah); box-shadow: 0 0 0 3px color-mix(in srgb, var(--merah) 18%, transparent); }
+#fp-kur-bantu.teks-merah { font-weight: 600; }
+/* tabel admin pendampingan & pengurus */
+.fm-sel-daftar { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.fm-sel-daftar li { line-height: 1.4; }
+.fm-sel-daftar .lencana { margin-left: 4px; vertical-align: middle; }
+.fm-sel-lebar { min-width: 260px; }
+/* kartu publik pendampingan & kemitraan */
+.pdp-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
+.pdp-bar { height: 16px; margin: 10px 0 12px; }
+.pdp-setuju { background: var(--hijau); } .pdp-proses { background: var(--kuning); } .pdp-tolak { background: #ef4444; }
+.pdp-mini { margin-top: 0; }
+.kartu-pdp > .teks-kecil { margin-top: 12px; }
+@media (min-width: 640px) {
+  .fm-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fm-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .fm-main { padding: 28px 24px 40px; }
+  .fm-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fm-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pdp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+}
+@media (max-width: 639px) {
+  .fm-header .merek-teks { display: none; }
+  .fm-header #fm-ke-admin span:not(.ik) { display: none; }
+  .fm-tingkat { grid-template-columns: auto 1fr; }
+  .fm-tingkat .progres { grid-column: 1 / -1; }
+}
+/* ===== AKHIR BLOK: FORM_INPUT_KKMP ===== */
