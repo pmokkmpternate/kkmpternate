@@ -3249,8 +3249,8 @@ function renderRiwayat() {
       '<td class="nowrap">' + esc(r.Form) + '</td>' +
       '<td class="tc">' + (r.Jenis ? lencana(r.Jenis, r.Jenis === 'Input baru' ? 'ln-sukses' : 'ln-info', r.Jenis === 'Input baru' ? 'add_circle' : 'edit') : '<span class="teks-redup">–</span>') + '</td>' +
       '<td>' + (r.Rincian ? esc(r.Rincian) : '<span class="teks-redup">–</span>') + '</td></tr>';
-  }).join('') : '<tr><td colspan="7" class="sel-kosong">' + ((S.ad.rwy || []).length ? 'Riwayat tidak ditemukan untuk filter ini.' : 'Belum ada riwayat input dari Form Input Data KKMP.') + '</td></tr>';
-  $('rwy-info').textContent = infoRentang(awal, st.per, rows.length, 'riwayat');
+  }).join('') : '<tr><td colspan="7" class="sel-kosong">' + ((S.ad.rwy || []).length ? 'Log tidak ditemukan untuk filter ini.' : 'Belum ada log dari Form Input Data KKMP.') + '</td></tr>';
+  $('rwy-info').textContent = infoRentang(awal, st.per, rows.length, 'log');
   paginasi('rwy-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderRiwayat(); });
 }
 function pasangEventRiwayat() {
@@ -4349,7 +4349,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-6';
+const VERSI_UI = '2026.12.07-8';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
