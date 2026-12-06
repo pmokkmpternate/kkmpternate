@@ -2629,8 +2629,28 @@ function statusForm() {
     $('fm-st-' + b).textContent = FM_ST_TEKS[st] + (tanpa ? ' · tidak ada' : st !== 'kosong' && ket[b] ? ' · ' + ket[b] : '');
     tab.setAttribute('aria-label', 'Form ' + (FM_TAB.indexOf(b) + 1) + ' ' + FM_LABEL[b] + ': ' + FM_ST_TEKS[st]);
   });
+  perbaruiDd();
 }
 // Kotak di atas Form aktif: menyebutkan isian yang belum lengkap (dihitung dari isian saat ini).
+// Tombol dropdown Form menampilkan nomor, nama, dan status Form yang sedang dibuka.
+function perbaruiDd() {
+  const b = S.fm.tab, t = $('fm-tab-' + b), dd = $('fm-dd'); if (!t || !dd) return;
+  ['fm-st-lengkap', 'fm-st-sebagian', 'fm-st-kosong', 'fm-tab-kotor'].forEach(function (c) { dd.classList.toggle(c, t.classList.contains(c)); });
+  $('fm-dd-no').textContent = ('0' + (FM_TAB.indexOf(b) + 1)).slice(-2);
+  $('fm-dd-judul').textContent = FM_LABEL[b];
+  $('fm-dd-st').textContent = $('fm-st-' + b).textContent;
+}
+function bukaDd() {
+  const l = $('fm-dd-daftar'); l.hidden = false; $('fm-dd').setAttribute('aria-expanded', 'true');
+  sorotDd(FM_TAB.indexOf(S.fm.tab)); l.focus();
+}
+function tutupDd(fokus) { $('fm-dd-daftar').hidden = true; $('fm-dd').setAttribute('aria-expanded', 'false'); if (fokus) $('fm-dd').focus(); }
+function sorotDd(i) {
+  const l = $('fm-dd-daftar'); S.fm.sorot = (i + FM_TAB.length) % FM_TAB.length;
+  FM_TAB.forEach(function (b, j) { $('fm-tab-' + b).classList.toggle('sorot', j === S.fm.sorot); });
+  const el = $('fm-tab-' + FM_TAB[S.fm.sorot]); l.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({ block: 'nearest' });
+}
+function pilihDd(b) { tutupDd(); pilihTab(b, false, true); }
 function tampilKurang() {
   const el = $('fm-kurang'); if (!el || !S.fm.idKop) return;
   const h = cekFormKop(S.fm.tab, kumpulkanBagian(S.fm.tab));
@@ -2715,18 +2735,18 @@ function pilihTab(b, paksa, fokus) {
     S.fm.tab = b;
     FM_TAB.forEach(function (x) {
       const t = $('fm-tab-' + x), aktif = x === b;
-      t.setAttribute('aria-selected', aktif ? 'true' : 'false'); t.tabIndex = aktif ? 0 : -1; t.classList.toggle('aktif', aktif);
+      t.setAttribute('aria-selected', aktif ? 'true' : 'false'); t.classList.toggle('aktif', aktif);
       $('fm-pnl-' + x).hidden = !aktif;
     });
     $('fm-simpan-teks').textContent = 'Simpan ' + FM_LABEL[b];
     tandaiFm();
-    if (fokus) $('fm-tab-' + b).focus();
+    if (fokus) $('fm-dd').focus();
   };
   if (paksa || b === S.fm.tab || !fmKotor(S.fm.tab)) return lanjut();
   const lama = S.fm.tab;
   konfirmasi({ ikon: 'warning', judul: 'Tinggalkan Form ini?', sub: 'Data yang belum disimpan tidak dapat dipulihkan', teks: 'Perubahan pada Form <b>' + esc(FM_LABEL[lama]) + '</b> belum disimpan. Pilih Batal, lalu tekan Simpan untuk menyimpannya.', tombol: 'Tinggalkan' }).then(function (ok) {
-    if (!ok) return $('fm-tab-' + lama).focus();
-    isiBagian(lama, S.fm.data || {}); lanjut(); $('fm-tab-' + b).focus();
+    if (!ok) return $('fm-dd').focus();
+    isiBagian(lama, S.fm.data || {}); lanjut(); $('fm-dd').focus();
   });
 }
 function opsiHtml(daftar, pilih, kosong) {
@@ -2860,7 +2880,7 @@ function hitungForm() {
 function tandaiFm() {
   const kotor = fmKotor(S.fm.tab);
   FM_TAB.forEach(function (b) { $('fm-tab-' + b).classList.toggle('fm-tab-kotor', fmKotor(b)); });
-  tampilKurang();
+  tampilKurang(); perbaruiDd();
   $('fm-info').textContent = kotor ? 'Ada perubahan yang belum disimpan.' : (S.fm.infoAwal || 'Belum ada perubahan.');
   $('fm-info').classList.toggle('teks-merah', kotor);
 }
@@ -3005,13 +3025,22 @@ function pasangEventForm() {
   $('fm-pengurus-tambah').addEventListener('click', function () { if (document.querySelectorAll('[data-baris="pengurus"]').length >= 40) return toast('Maksimal 40 data pengurus per KKMP.', true); tambahPengurus(null, true); });
   $('fm-pengurus-standar').addEventListener('click', isiStandarPengurus);
   $('fm-reset').addEventListener('click', resetForm);
-  document.querySelectorAll('[data-fm-tab]').forEach(function (t) { t.addEventListener('click', function () { pilihTab(t.getAttribute('data-fm-tab')); }); });
-  document.querySelector('.fm-tabs').addEventListener('keydown', function (e) {
-    const i = FM_TAB.indexOf(S.fm.tab); let j = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % FM_TAB.length; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i + FM_TAB.length - 1) % FM_TAB.length;
-    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = FM_TAB.length - 1;
-    if (j > -1) { e.preventDefault(); pilihTab(FM_TAB[j], false, true); }
+  // Dropdown pilihan Form (listbox aksesibel: klik, panah atas/bawah, Enter, Esc)
+  $('fm-dd').addEventListener('click', function () { if ($('fm-dd-daftar').hidden) bukaDd(); else tutupDd(true); });
+  $('fm-dd').addEventListener('keydown', function (e) { if (['ArrowDown', 'ArrowUp'].indexOf(e.key) > -1) { e.preventDefault(); bukaDd(); } });
+  $('fm-dd-daftar').addEventListener('mousedown', function (e) { e.preventDefault(); });
+  $('fm-dd-daftar').addEventListener('click', function (e) { const li = e.target.closest('[data-fm-tab]'); if (li) pilihDd(li.getAttribute('data-fm-tab')); });
+  $('fm-dd-daftar').addEventListener('keydown', function (e) {
+    const i = S.fm.sorot || 0;
+    if (e.key === 'ArrowDown') { e.preventDefault(); sorotDd(i + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sorotDd(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); sorotDd(0); }
+    else if (e.key === 'End') { e.preventDefault(); sorotDd(FM_TAB.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilihDd(FM_TAB[i]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); tutupDd(true); }
   });
+  $('fm-dd-daftar').addEventListener('focusout', function () { setTimeout(function () { if (!$('fm-dd-daftar').contains(document.activeElement) && document.activeElement !== $('fm-dd')) tutupDd(); }, 0); });
+  document.addEventListener('click', function (e) { if (!$('fm-dd-daftar').hidden && !e.target.closest('.fm-dd')) tutupDd(); });
   $('fm-keluar').addEventListener('click', keluarForm);
   $('fm-ke-admin').addEventListener('click', keAdminDariForm);
   window.addEventListener('beforeunload', function (e) { if (!$('app-form').hidden && fmKotor()) { e.preventDefault(); e.returnValue = ''; } });
@@ -3198,6 +3227,222 @@ function renderPdpPublik(d) {
   $('db-pdp-ket').textContent = p.kkmp || p.kemitraan ? 'Dari ' + angka(p.kkmp) + ' KKMP yang telah mendata pendampingan anggota. Persentase persetujuan dihitung dari total pengajuan KUR.' : 'Belum ada data pendampingan.';
 }
 // ===== AKHIR BLOK: M17_ADMIN_PENDAMPINGAN_PENGURUS =====
+
+
+// ===== BLOK: PILIHAN_KUSTOM (tampilan daftar pilihan <select> yang seragam dengan portal) =====
+// Elemen <select> asli tetap dipakai (nilai, validasi, event change tidak berubah); hanya daftar pilihannya
+// yang diganti panel bergaya portal. Berlaku untuk mouse/trackpad; di layar sentuh tetap memakai pemilih bawaan HP.
+const PK = { el: null, sel: null, i: -1, opsi: [] };
+const PK_AKTIF = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+function pkCocok(sel) { return sel && sel.tagName === 'SELECT' && !sel.multiple && !(sel.size > 1) && !sel.disabled && !sel.hasAttribute('data-asli'); }
+function pkBuka(sel) {
+  pkTutup();
+  const ul = document.createElement('ul'), id = 'pk-daftar';
+  ul.className = 'pk-daftar'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.tabIndex = -1;
+  const lbl = sel.labels && sel.labels[0] ? sel.labels[0].textContent.trim() : (sel.getAttribute('aria-label') || 'Pilihan');
+  ul.setAttribute('aria-label', lbl);
+  PK.opsi = [];
+  let html = '';
+  Array.from(sel.children).forEach(function (n) {
+    const tambah = function (o) {
+      const k = PK.opsi.length, kosong = o.value === '', pilih = o.selected && !kosong; // pilihan kosong ("Pilih…") tidak ditandai
+      PK.opsi.push(o);
+      html += '<li role="option" id="' + id + '-' + k + '" data-i="' + k + '" aria-selected="' + (pilih ? 'true' : 'false') + '"' + (o.disabled ? ' aria-disabled="true"' : '') + ' class="' + (kosong ? 'pk-kosong' : '') + '">' +
+        '<span>' + esc(o.textContent) + '</span>' + (pilih ? ik('check', 'pk-cek') : '') + '</li>';
+    };
+    if (n.tagName === 'OPTGROUP') { html += '<li class="pk-grup" role="presentation">' + esc(n.label) + '</li>'; Array.from(n.children).forEach(tambah); }
+    else if (n.tagName === 'OPTION') tambah(n);
+  });
+  ul.innerHTML = html;
+  document.body.appendChild(ul);
+  PK.el = ul; PK.sel = sel; PK.i = Math.max(0, sel.selectedIndex);
+  sel.setAttribute('aria-expanded', 'true');
+  pkPosisi(); pkSorot(PK.i); ul.focus({ preventScroll: true });
+}
+function pkPosisi() {
+  if (!PK.el) return;
+  const r = PK.sel.getBoundingClientRect(), ul = PK.el, ruangBawah = innerHeight - r.bottom - 12, ruangAtas = r.top - 12;
+  const tinggi = Math.min(ul.scrollHeight, 320), keAtas = ruangBawah < Math.min(tinggi, 200) && ruangAtas > ruangBawah;
+  ul.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.max(r.width, 180) - 8)) + 'px';
+  ul.style.minWidth = r.width + 'px';
+  ul.style.maxHeight = Math.max(140, Math.min(320, keAtas ? ruangAtas : ruangBawah)) + 'px';
+  ul.style.top = keAtas ? 'auto' : (r.bottom + 6) + 'px';
+  ul.style.bottom = keAtas ? (innerHeight - r.top + 6) + 'px' : 'auto';
+}
+function pkSorot(i) {
+  if (!PK.el) return;
+  const n = PK.opsi.length; if (!n) return;
+  let j = (i + n) % n, coba = 0;
+  while (PK.opsi[j].disabled && coba++ < n) j = (j + (i >= PK.i ? 1 : -1) + n) % n;
+  PK.i = j;
+  PK.el.querySelectorAll('[data-i]').forEach(function (li) { li.classList.toggle('sorot', +li.getAttribute('data-i') === j); });
+  const li = PK.el.querySelector('[data-i="' + j + '"]');
+  if (li) { PK.el.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+}
+function pkPilih(i) {
+  const o = PK.opsi[i], sel = PK.sel; if (!o || o.disabled) return;
+  const berubah = sel.value !== o.value || sel.selectedIndex !== o.index;
+  sel.selectedIndex = o.index;
+  pkTutup(true);
+  if (berubah) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+function pkTutup(fokus) {
+  if (!PK.el) return;
+  const sel = PK.sel; PK.el.remove(); PK.el = null; PK.sel = null;
+  sel.setAttribute('aria-expanded', 'false');
+  if (fokus) sel.focus({ preventScroll: true });
+}
+function pasangPilihanKustom() {
+  if (!PK_AKTIF) return;
+  document.addEventListener('mousedown', function (e) {
+    const sel = e.target.closest && e.target.closest('select');
+    if (pkCocok(sel) && e.button === 0) { e.preventDefault(); if (PK.sel === sel) pkTutup(true); else { sel.focus({ preventScroll: true }); pkBuka(sel); } return; }
+    if (PK.el && !e.target.closest('.pk-daftar')) pkTutup();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    const sel = e.target;
+    if (!PK.el && pkCocok(sel) && (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); pkBuka(sel); return; }
+    if (!PK.el || e.target !== PK.el) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); pkSorot(PK.i + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); pkSorot(PK.i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); pkSorot(0); }
+    else if (e.key === 'End') { e.preventDefault(); pkSorot(PK.opsi.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pkPilih(PK.i); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pkTutup(true); }
+    else if (e.key === 'Tab') pkTutup(true);
+    else if (e.key.length === 1) { // lompat ke pilihan berawalan huruf yang diketik
+      const h = e.key.toLowerCase(), n = PK.opsi.length;
+      for (let k = 1; k <= n; k++) { const j = (PK.i + k) % n; if (!PK.opsi[j].disabled && PK.opsi[j].textContent.trim().toLowerCase().indexOf(h) === 0) { pkSorot(j); break; } }
+    }
+  }, true);
+  document.addEventListener('click', function (e) { const li = e.target.closest && e.target.closest('.pk-daftar [data-i]'); if (li) pkPilih(+li.getAttribute('data-i')); });
+  document.addEventListener('mousemove', function (e) { const li = e.target.closest && e.target.closest('.pk-daftar [data-i]'); if (li && +li.getAttribute('data-i') !== PK.i && !PK.opsi[+li.getAttribute('data-i')].disabled) pkSorot(+li.getAttribute('data-i')); });
+  window.addEventListener('resize', function () { pkTutup(); });
+  document.addEventListener('scroll', function (e) { if (PK.el && e.target !== PK.el && !(PK.el.contains && PK.el.contains(e.target))) pkPosisi(); }, true);
+}
+// ===== AKHIR BLOK: PILIHAN_KUSTOM =====
+
+
+// ===== BLOK: KALENDER_KUSTOM (pengganti kalender bawaan Windows/browser untuk <input type="date">) =====
+// Nilai tetap disimpan di input asli (yyyy-mm-dd) sehingga validasi & event change tidak berubah.
+// Berlaku untuk mouse/trackpad; di layar sentuh tetap memakai kalender bawaan HP.
+const KAL = { el: null, inp: null, th: 0, bl: 0, sorot: null, mode: 'hari' };
+const KAL_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const KAL_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+function kalIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function kalBaca(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function kalCocok(inp) { return inp && inp.tagName === 'INPUT' && inp.type === 'date' && !inp.readOnly && !inp.disabled; }
+function kalBoleh(iso) { const mn = KAL.inp.min, mx = KAL.inp.max; return (!mn || iso >= mn) && (!mx || iso <= mx); }
+function kalBuka(inp) {
+  kalTutup();
+  const pilih = kalBaca(inp.value), dasar = pilih || new Date();
+  const el = document.createElement('div');
+  el.className = 'kal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pilih tanggal'); el.tabIndex = -1;
+  document.body.appendChild(el);
+  Object.assign(KAL, { el: el, inp: inp, th: dasar.getFullYear(), bl: dasar.getMonth(), sorot: kalIso(dasar), mode: 'hari' });
+  inp.setAttribute('aria-expanded', 'true');
+  kalGambar(); kalPosisi(); el.focus({ preventScroll: true });
+}
+function kalTutup(fokus) {
+  if (!KAL.el) return;
+  const inp = KAL.inp; KAL.el.remove(); KAL.el = null; KAL.inp = null;
+  inp.setAttribute('aria-expanded', 'false');
+  if (fokus) inp.focus({ preventScroll: true });
+}
+function kalPosisi() {
+  if (!KAL.el) return;
+  const r = KAL.inp.getBoundingClientRect(), el = KAL.el, t = el.offsetHeight, w = el.offsetWidth;
+  const keAtas = innerHeight - r.bottom < t + 12 && r.top > t + 12;
+  el.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  el.style.top = (keAtas ? r.top - t - 6 : r.bottom + 6) + 'px';
+}
+function kalGambar() {
+  const el = KAL.el, hariIniIso = kalIso(new Date()), nilai = KAL.inp.value;
+  let judul, isi;
+  if (KAL.mode === 'tahun') {
+    const awal = KAL.th - (KAL.th % 12);
+    judul = awal + ' – ' + (awal + 11);
+    isi = '<div class="kal-kisi kal-kisi-3">' + Array.from({ length: 12 }, function (_, i) { const y = awal + i;
+      return '<button type="button" class="kal-sel' + (y === KAL.th ? ' kal-pilih' : '') + (y === new Date().getFullYear() ? ' kal-kini' : '') + '" data-tahun="' + y + '">' + y + '</button>'; }).join('') + '</div>';
+  } else if (KAL.mode === 'bulan') {
+    judul = String(KAL.th);
+    isi = '<div class="kal-kisi kal-kisi-3">' + KAL_BULAN.map(function (b, i) {
+      return '<button type="button" class="kal-sel' + (i === KAL.bl ? ' kal-pilih' : '') + '" data-bulan="' + i + '">' + b.slice(0, 3) + '</button>'; }).join('') + '</div>';
+  } else {
+    judul = KAL_BULAN[KAL.bl] + ' ' + KAL.th;
+    const pertama = new Date(KAL.th, KAL.bl, 1), geser = (pertama.getDay() + 6) % 7, mulai = new Date(KAL.th, KAL.bl, 1 - geser);
+    let sel = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(mulai.getFullYear(), mulai.getMonth(), mulai.getDate() + i), iso = kalIso(d), boleh = kalBoleh(iso);
+      const kls = 'kal-hari' + (d.getMonth() !== KAL.bl ? ' kal-luar' : '') + (iso === hariIniIso ? ' kal-kini' : '') + (iso === nilai ? ' kal-pilih' : '') + (iso === KAL.sorot ? ' sorot' : '') + (i % 7 > 4 ? ' kal-libur' : '');
+      sel += '<button type="button" class="' + kls + '" data-tgl="' + iso + '"' + (boleh ? '' : ' disabled') + ' aria-label="' + d.getDate() + ' ' + KAL_BULAN[d.getMonth()] + ' ' + d.getFullYear() + '"' + (iso === nilai ? ' aria-current="date"' : '') + '>' + d.getDate() + '</button>';
+    }
+    isi = '<div class="kal-kisi kal-kisi-7">' + KAL_HARI.map(function (h, i) { return '<span class="kal-nama' + (i > 4 ? ' kal-libur' : '') + '">' + h + '</span>'; }).join('') + sel + '</div>';
+  }
+  el.innerHTML = '<div class="kal-kepala"><button type="button" class="kal-judul" data-kal="mode" aria-label="Ganti tampilan bulan atau tahun">' + judul + ik('expand_more') + '</button>' +
+    '<span class="kal-nav"><button type="button" class="kal-ikon" data-kal="mundur" aria-label="Sebelumnya">' + ik('chevron_left') + '</button><button type="button" class="kal-ikon" data-kal="maju" aria-label="Berikutnya">' + ik('chevron_right') + '</button></span></div>' +
+    isi + '<div class="kal-kaki"><button type="button" class="kal-teks" data-kal="hapus">Hapus</button><button type="button" class="kal-teks kal-teks-utama" data-kal="kini">Hari ini</button></div>';
+  if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); // tombol lama terhapus saat digambar ulang
+}
+function kalSetel(iso) {
+  const inp = KAL.inp, lama = inp.value; inp.value = iso;
+  kalTutup(true);
+  if (lama !== iso) { inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+function kalSorotBulan() {
+  const d = kalBaca(KAL.sorot) || new Date(), maks = new Date(KAL.th, KAL.bl + 1, 0).getDate();
+  KAL.sorot = kalIso(new Date(KAL.th, KAL.bl, Math.min(d.getDate(), maks)));
+}
+function kalGeser(n) {
+  if (KAL.mode === 'tahun') KAL.th += 12 * n;
+  else if (KAL.mode === 'bulan') KAL.th += n;
+  else { const d = new Date(KAL.th, KAL.bl + n, 1); KAL.th = d.getFullYear(); KAL.bl = d.getMonth(); kalSorotBulan(); }
+  kalGambar();
+}
+function kalGeserHari(n) {
+  const d = kalBaca(KAL.sorot) || new Date(KAL.th, KAL.bl, 1); d.setDate(d.getDate() + n);
+  KAL.sorot = kalIso(d); KAL.th = d.getFullYear(); KAL.bl = d.getMonth(); kalGambar();
+}
+function pasangKalenderKustom() {
+  if (!PK_AKTIF) return;
+  document.addEventListener('mousedown', function (e) {
+    const inp = e.target.closest && e.target.closest('input[type="date"]');
+    if (kalCocok(inp) && e.button === 0) { e.preventDefault(); if (KAL.inp === inp) kalTutup(true); else { inp.focus({ preventScroll: true }); kalBuka(inp); } return; }
+    if (KAL.el && !e.target.closest('.kal')) kalTutup();
+  }, true);
+  document.addEventListener('click', function (e) {
+    const inp = e.target.closest && e.target.closest('input[type="date"]');
+    if (kalCocok(inp)) { e.preventDefault(); return; } // cegah kalender bawaan
+    if (!KAL.el || !e.target.closest('.kal')) return;
+    const b = e.target.closest('button'); if (!b) return;
+    const aksi = b.getAttribute('data-kal');
+    if (b.hasAttribute('data-tgl')) return kalSetel(b.getAttribute('data-tgl'));
+    if (b.hasAttribute('data-bulan')) { KAL.bl = +b.getAttribute('data-bulan'); KAL.mode = 'hari'; kalSorotBulan(); return kalGambar(); }
+    if (b.hasAttribute('data-tahun')) { KAL.th = +b.getAttribute('data-tahun'); KAL.mode = 'bulan'; return kalGambar(); }
+    if (aksi === 'mode') { KAL.mode = KAL.mode === 'hari' ? 'bulan' : KAL.mode === 'bulan' ? 'tahun' : 'hari'; kalGambar(); kalPosisi(); }
+    else if (aksi === 'mundur') kalGeser(-1);
+    else if (aksi === 'maju') kalGeser(1);
+    else if (aksi === 'kini') { const iso = kalIso(new Date()); if (kalBoleh(iso)) kalSetel(iso); }
+    else if (aksi === 'hapus') kalSetel('');
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    const inp = e.target;
+    if (!KAL.el && kalCocok(inp) && (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); kalBuka(inp); return; }
+    if (!KAL.el || !KAL.el.contains(e.target)) return;
+    const k = e.key, hari = KAL.mode === 'hari';
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); kalTutup(true); }
+    else if (hari && k === 'ArrowLeft') { e.preventDefault(); kalGeserHari(-1); }
+    else if (hari && k === 'ArrowRight') { e.preventDefault(); kalGeserHari(1); }
+    else if (hari && k === 'ArrowUp') { e.preventDefault(); kalGeserHari(-7); }
+    else if (hari && k === 'ArrowDown') { e.preventDefault(); kalGeserHari(7); }
+    else if (hari && k === 'PageUp') { e.preventDefault(); kalGeser(-1); }
+    else if (hari && k === 'PageDown') { e.preventDefault(); kalGeser(1); }
+    else if (hari && (k === 'Enter' || k === ' ') && e.target === KAL.el) { e.preventDefault(); if (kalBoleh(KAL.sorot)) kalSetel(KAL.sorot); }
+  }, true);
+  window.addEventListener('resize', function () { kalTutup(); });
+  document.addEventListener('scroll', function () { if (KAL.el) kalPosisi(); }, true);
+}
+// ===== AKHIR BLOK: KALENDER_KUSTOM =====
 
 
 // ===== BLOK: SARAN_ISIAN (pengganti datalist bawaan browser yang tampilannya tidak seragam) =====
@@ -4303,7 +4548,7 @@ function pasangEvent() {
   $('kop-cari').addEventListener('input', tunda(function () { S.st.kop.hal = 1; renderKop(); }));
   $('form-koperasi').addEventListener('submit', simpanKop);
   pasangEventKop();
-  pasangEventForm(); pasangEventPdpPgr(); pasangEventRiwayat(); pasangSaran($('form-kkmp'));
+  pasangEventForm(); pasangEventPdpPgr(); pasangEventRiwayat(); pasangSaran($('form-kkmp')); pasangPilihanKustom(); pasangKalenderKustom();
   $('rat-tambah').addEventListener('click', function () { formRat(''); });
   ['rat-filter-tahun', 'rat-filter-status'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rat.hal = 1; renderRat(); }); });
   $('rat-cari').addEventListener('input', tunda(function () { S.st.rat.hal = 1; renderRat(); }));
@@ -4387,7 +4632,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-13';
+const VERSI_UI = '2026.12.07-17';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
