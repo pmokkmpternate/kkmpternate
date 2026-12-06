@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.12.07-1">
+  <meta name="kkmp-versi" content="2026.12.07-2">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,undo,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.12.07-1">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.07-2">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -1790,7 +1790,7 @@
   <main class="fm-main" id="fm-main" tabindex="-1">
     <header class="judul-hal judul-hal-tumpuk">
       <div><span class="eyebrow"><span class="ik ik-16" aria-hidden="true">lock</span> Form Privat · Wajib Login</span><h1 class="h-hal">Form Input Data KKMP</h1>
-        <p class="lead">Lengkapi data usaha, pendampingan anggota, kerja sama, dan pengurus Koperasi Kelurahan Merah Putih. Data pengurus bersifat privat dan tidak ditampilkan di halaman publik.</p></div>
+        <p class="lead">Pilih KKMP, lalu isi setiap bagian secara terpisah melalui tab 1–4. Setiap bagian disimpan sendiri. Data pengurus bersifat privat dan tidak ditampilkan di halaman publik.</p></div>
     </header>
 
     <section class="kartu fm-pilih" aria-labelledby="fm-pilih-judul">
@@ -1803,8 +1803,14 @@
     </section>
 
     <form id="form-kkmp" class="fm-form" novalidate hidden>
-      <fieldset class="kf-grup kartu">
-        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">A</span>Data Jenis Usaha</legend>
+      <div class="fm-tabs" role="tablist" aria-label="Pilih bagian data yang akan diisi">
+        <button class="fm-tab" type="button" role="tab" id="fm-tab-usaha" data-fm-tab="usaha" aria-controls="fm-pnl-usaha" aria-selected="false" tabindex="-1"><span class="fm-tab-no" aria-hidden="true">1</span><span class="fm-tab-teks"><b>Jenis Usaha</b><span class="fm-tab-st" id="fm-st-usaha">Belum diisi</span></span></button>
+        <button class="fm-tab" type="button" role="tab" id="fm-tab-pendampingan" data-fm-tab="pendampingan" aria-controls="fm-pnl-pendampingan" aria-selected="false" tabindex="-1"><span class="fm-tab-no" aria-hidden="true">2</span><span class="fm-tab-teks"><b>Pendampingan &amp; KUR</b><span class="fm-tab-st" id="fm-st-pendampingan">Belum diisi</span></span></button>
+        <button class="fm-tab" type="button" role="tab" id="fm-tab-kemitraan" data-fm-tab="kemitraan" aria-controls="fm-pnl-kemitraan" aria-selected="false" tabindex="-1"><span class="fm-tab-no" aria-hidden="true">3</span><span class="fm-tab-teks"><b>Kerja Sama &amp; Kemitraan</b><span class="fm-tab-st" id="fm-st-kemitraan">Belum diisi</span></span></button>
+        <button class="fm-tab" type="button" role="tab" id="fm-tab-pengurus" data-fm-tab="pengurus" aria-controls="fm-pnl-pengurus" aria-selected="false" tabindex="-1"><span class="fm-tab-no" aria-hidden="true">4</span><span class="fm-tab-teks"><b>Akta &amp; Pengurus</b><span class="fm-tab-st" id="fm-st-pengurus">Belum diisi</span></span></button>
+      </div>
+      <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-usaha" role="tabpanel" aria-labelledby="fm-tab-usaha" tabindex="-1" hidden>
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">1</span>Data Jenis Usaha</legend>
         <div class="medan"><label class="label" for="fu-jenis">Jenis usaha/gerai tercatat</label><textarea class="input" id="fu-jenis" rows="2" maxlength="300" placeholder="Contoh: Sembako, Apotek Desa, Klinik Desa, Simpan Pinjam"></textarea></div>
         <div class="medan"><label class="label" for="fu-transaksi">Rekap transaksi (Rp)</label><input class="input fm-rp" id="fu-transaksi" type="text" inputmode="numeric" maxlength="20" placeholder="0" autocomplete="off"></div>
         <div class="kf-penduduk">
@@ -1824,8 +1830,8 @@
         <p class="bantuan">Total simpanan dan total anggota dihitung otomatis.</p>
       </fieldset>
 
-      <fieldset class="kf-grup kartu">
-        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">B</span>Pendampingan Anggota</legend>
+      <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-pendampingan" role="tabpanel" aria-labelledby="fm-tab-pendampingan" tabindex="-1" hidden>
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">2</span>Pendampingan Anggota</legend>
         <h3 class="fm-subjudul">Pengajuan Kredit Usaha Rakyat (KUR)</h3>
         <div class="fm-grid-4">
           <div class="medan"><label class="label" for="fp-kur-total">Total pengajuan</label><input class="input tc fm-angka" id="fp-kur-total" type="text" inputmode="numeric" maxlength="6" placeholder="0" aria-describedby="fp-kur-bantu"></div>
@@ -1846,16 +1852,16 @@
         </div>
       </fieldset>
 
-      <fieldset class="kf-grup kartu">
-        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">C</span>Kerja Sama &amp; Kemitraan</legend>
+      <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-kemitraan" role="tabpanel" aria-labelledby="fm-tab-kemitraan" tabindex="-1" hidden>
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">3</span>Kerja Sama &amp; Kemitraan</legend>
         <div class="fm-daftar" id="fm-mitra"></div>
         <button class="btn btn-sekunder btn-kecil" id="fm-mitra-tambah" type="button"><span class="ik" aria-hidden="true">add</span><span>Tambah Kerja Sama</span></button>
         <datalist id="dl-pihak"><option value="BUMN"><option value="BUMD"><option value="Distributor"><option value="UMKM Lokal"><option value="Perbankan"><option value="Pemerintah Daerah"><option value="Swasta"></datalist>
         <datalist id="dl-bidang"><option value="Penyediaan Barang"><option value="Penyediaan Sarana Usaha"><option value="Pemasaran Produk"><option value="Permodalan"><option value="Pelatihan"><option value="Distribusi"></datalist>
       </fieldset>
 
-      <fieldset class="kf-grup kartu">
-        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">D</span>Akta Pendirian &amp; Data Diri Pengurus</legend>
+      <fieldset class="kf-grup kartu fm-panel" id="fm-pnl-pengurus" role="tabpanel" aria-labelledby="fm-tab-pengurus" tabindex="-1" hidden>
+        <legend class="kf-legend"><span class="kf-huruf" aria-hidden="true">4</span>Akta Pendirian &amp; Data Diri Pengurus</legend>
         <div class="form-grid">
           <div class="medan"><label class="label" for="fa-tgl">Tanggal akta pendirian</label><input class="input" id="fa-tgl" type="date"></div>
           <div class="medan"><label class="label" for="fa-nomor">Nomor akta pendirian</label><input class="input" id="fa-nomor" type="text" maxlength="120" autocomplete="off"></div>
@@ -1872,7 +1878,7 @@
         <div class="vf-aksi-kiri"><span class="teks-kecil teks-redup" id="fm-info">Belum ada perubahan.</span></div>
         <div class="vf-aksi-kanan">
           <button class="btn btn-sekunder" id="fm-reset" type="button">Batalkan Perubahan</button>
-          <button class="btn btn-utama" id="fm-simpan" type="submit"><span class="ik" aria-hidden="true">save</span><span>Simpan Data</span></button>
+          <button class="btn btn-utama" id="fm-simpan" type="submit"><span class="ik" aria-hidden="true">save</span><span id="fm-simpan-teks">Simpan Data</span></button>
         </div>
       </div>
     </form>
@@ -2006,6 +2012,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.12.07-1"></script>
+<script src="js/app.js?v=2026.12.07-2"></script>
 </body>
 </html>
