@@ -1097,7 +1097,7 @@ function bukaAd(nama) {
   if (pindah) $('ad-main').focus({ preventScroll: true });
   ({ ringkasan: muatRingkasan, koperasi: muatKop, usaha: muatUsaha, lahan: muatLahan, pendampingan: function () { muatPdp(); }, pengurus: function () { muatPgr(); }, rat: muatRat, gerai: muatGerai, berita: muatKb, pustaka: muatKp, konten: muatKonten, pesan: muatPesan,
     'verval-rekap': function () { muatRekapVerval(true); }, 'verval-daftar': function () { muatDaftarHal(true); }, 'verval-detail': muatDetailVerval,
-    'verval-input': function () { const o = S.vfBuka || {}; S.vfBuka = null; bukaFormVerval(o); }, pengguna: function () { muatPengguna(true); } })[nama]();
+    'verval-input': function () { const o = S.vfBuka || {}; S.vfBuka = null; bukaFormVerval(o); }, pengguna: function () { muatPengguna(true); }, riwayat: function () { muatRiwayat(true); } })[nama]();
 }
 function bukaSidebar() { $('ad-sidebar').classList.add('buka'); $('ad-backdrop').hidden = false; $('ad-toggle').setAttribute('aria-expanded', 'true'); const a = $('ad-sidebar').querySelector('.ad-nav-link'); if (a) a.focus(); }
 function tutupSidebar() { $('ad-sidebar').classList.remove('buka'); $('ad-backdrop').hidden = true; $('ad-toggle').setAttribute('aria-expanded', 'false'); }
@@ -2730,8 +2730,8 @@ function tambahMitra(m, fokus) {
   const el = document.createElement('div'); el.className = 'fm-baris'; el.setAttribute('data-baris', 'mitra');
   el.innerHTML = '<div class="fm-baris-kepala"><b class="fm-baris-judul">Kerja sama</b><button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-baris>' + ik('delete') + '<span class="sr">Hapus baris kerja sama</span></button></div>' +
     '<div class="fm-grid-4">' +
-    medanFm(id + '-pihak', 'Pihak/mitra kerja sama', '<input class="input" id="' + id + '-pihak" data-k="PihakMitra" list="dl-pihak" maxlength="150" value="' + esc(m.PihakMitra || '') + '" autocomplete="off">') +
-    medanFm(id + '-bidang', 'Bidang kerja sama', '<input class="input" id="' + id + '-bidang" data-k="BidangKerjaSama" list="dl-bidang" maxlength="150" value="' + esc(m.BidangKerjaSama || '') + '" autocomplete="off">') +
+    medanFm(id + '-pihak', 'Pihak/mitra kerja sama', '<input class="input" id="' + id + '-pihak" data-k="PihakMitra" data-saran="dl-pihak" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(m.PihakMitra || '') + '" autocomplete="off">') +
+    medanFm(id + '-bidang', 'Bidang kerja sama', '<input class="input" id="' + id + '-bidang" data-k="BidangKerjaSama" data-saran="dl-bidang" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(m.BidangKerjaSama || '') + '" autocomplete="off">') +
     medanFm(id + '-bentuk', 'Bentuk kerja sama', '<input class="input" id="' + id + '-bentuk" data-k="BentukKerjaSama" maxlength="200" value="' + esc(m.BentukKerjaSama || '') + '" placeholder="Contoh: Kerja sama pasokan barang">') +
     medanFm(id + '-status', 'Status kerja sama', '<select class="input" id="' + id + '-status" data-k="StatusKerjaSama">' + opsiHtml(S.fm.meta.statusKemitraan || [], m.StatusKerjaSama || '', 'Pilih status') + '</select>') +
     '</div>';
@@ -2775,8 +2775,8 @@ function tambahBantuan(x, fokus) {
   const el = document.createElement('div'); el.className = 'fm-baris'; el.setAttribute('data-baris', 'bantuan');
   el.innerHTML = '<div class="fm-baris-kepala"><b class="fm-baris-judul">Bantuan</b><button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-baris>' + ik('delete') + '<span class="sr">Hapus baris bantuan</span></button></div>' +
     '<div class="fm-grid-4 fm-grid-bantuan">' +
-    medanFm(id + '-jenis', 'Jenis bantuan', '<input class="input" id="' + id + '-jenis" data-k="JenisBantuan" list="dl-jenis-bantuan" maxlength="150" value="' + esc(x.JenisBantuan || '') + '" placeholder="Contoh: Mesin Kompresor" autocomplete="off">') +
-    medanFm(id + '-sumber', 'Sumber', '<input class="input" id="' + id + '-sumber" data-k="SumberBantuan" list="dl-sumber-bantuan" maxlength="150" value="' + esc(x.SumberBantuan || '') + '" placeholder="Contoh: Dinas Koperasi dan UKM Kota Ternate" autocomplete="off">') +
+    medanFm(id + '-jenis', 'Jenis bantuan', '<input class="input" id="' + id + '-jenis" data-k="JenisBantuan" data-saran="dl-jenis-bantuan" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(x.JenisBantuan || '') + '" placeholder="Contoh: Mesin Kompresor" autocomplete="off">') +
+    medanFm(id + '-sumber', 'Sumber', '<input class="input" id="' + id + '-sumber" data-k="SumberBantuan" data-saran="dl-sumber-bantuan" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(x.SumberBantuan || '') + '" placeholder="Contoh: Dinas Koperasi dan UKM Kota Ternate" autocomplete="off">') +
     medanFm(id + '-kat', 'Bantuan sarana / peralatan usaha', '<select class="input" id="' + id + '-kat" data-k="KategoriBantuan">' + opsiHtml(S.fm.meta.kategoriBantuan || ['Sarana Usaha', 'Peralatan Usaha'], x.KategoriBantuan || '', 'Pilih jenis') + '</select>') +
     medanFm(id + '-jml', 'Jumlah anggota penerima', '<input class="input tc fm-angka" id="' + id + '-jml" data-k="JumlahAnggota" type="text" inputmode="numeric" maxlength="6" value="' + esc(digitFm(x.JumlahAnggota)) + '" placeholder="0">') +
     '</div>';
@@ -2898,7 +2898,7 @@ function simpanForm(e) {
       if (bag === 'pengurus') k.jumlah.pengurus = isi.pengurus.length;
     }
     isiOpsiKopForm(); statusForm(); tandaiFm();
-    S.ad.pdp = null; S.ad.pgr = null; S.ad.ush = null; tandaiBasi();
+    S.ad.pdp = null; S.ad.pgr = null; S.ad.ush = null; S.ad.rwy = null; tandaiBasi();
     toast('Form ' + FM_LABEL[bag] + ' ' + namaKopForm(d.IDKoperasi) + ' berhasil disimpan.');
   }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
 }
@@ -3164,12 +3164,110 @@ function renderPdpPublik(d) {
 // ===== AKHIR BLOK: M17_ADMIN_PENDAMPINGAN_PENGURUS =====
 
 
+// ===== BLOK: SARAN_ISIAN (pengganti datalist bawaan browser yang tampilannya tidak seragam) =====
+// Input dengan data-saran="<id datalist>" menampilkan daftar saran bergaya portal. Isian bebas tetap boleh.
+let saranAktif = null, saranDiam = false;
+function opsiSaran(el) { const dl = $(el.getAttribute('data-saran')); return dl ? Array.from(dl.options).map(function (o) { return o.value; }) : []; }
+function bukaSaran(el, semua) {
+  const q = semua ? '' : el.value.trim().toLowerCase();
+  const daftar = opsiSaran(el).filter(function (v) { return !q || v.toLowerCase().indexOf(q) > -1; });
+  tutupSaran();
+  if (!daftar.length || (daftar.length === 1 && daftar[0].toLowerCase() === q)) return;
+  const ul = document.createElement('ul'), id = el.id + '-saran';
+  ul.className = 'saran-list'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Saran isian');
+  ul.innerHTML = daftar.map(function (v, i) { return '<li role="option" id="' + id + '-' + i + '" data-nilai="' + esc(v) + '" aria-selected="false">' + esc(v) + '</li>'; }).join('');
+  el.parentNode.appendChild(ul);
+  el.setAttribute('aria-expanded', 'true'); el.setAttribute('aria-controls', id);
+  saranAktif = { el: el, ul: ul, i: -1 };
+}
+function tutupSaran() {
+  if (!saranAktif) return;
+  saranAktif.ul.remove(); saranAktif.el.setAttribute('aria-expanded', 'false'); saranAktif.el.removeAttribute('aria-activedescendant');
+  saranAktif = null;
+}
+function pilihSaran(nilai) {
+  const el = saranAktif.el; el.value = nilai; tutupSaran();
+  saranDiam = true; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); saranDiam = false;
+}
+function geserSaran(arah) {
+  const s = saranAktif, li = s.ul.children; if (!li.length) return;
+  if (s.i > -1) li[s.i].setAttribute('aria-selected', 'false');
+  s.i = (s.i + arah + li.length) % li.length;
+  li[s.i].setAttribute('aria-selected', 'true'); li[s.i].scrollIntoView({ block: 'nearest' });
+  s.el.setAttribute('aria-activedescendant', li[s.i].id);
+}
+function pasangSaran(wadah) {
+  wadah.addEventListener('focusin', function (e) { const el = e.target.closest('[data-saran]'); if (el) bukaSaran(el, true); });
+  wadah.addEventListener('input', function (e) { const el = e.target.closest('[data-saran]'); if (el && !saranDiam) bukaSaran(el); });
+  wadah.addEventListener('focusout', function (e) { if (saranAktif && e.target === saranAktif.el) setTimeout(function () { if (saranAktif && document.activeElement !== saranAktif.el) tutupSaran(); }, 120); });
+  wadah.addEventListener('keydown', function (e) {
+    const el = e.target.closest('[data-saran]'); if (!el) return;
+    if (!saranAktif && e.key === 'ArrowDown') { e.preventDefault(); bukaSaran(el, true); if (saranAktif) geserSaran(1); return; }
+    if (!saranAktif) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); geserSaran(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); geserSaran(-1); }
+    else if (e.key === 'Enter' && saranAktif.i > -1) { e.preventDefault(); pilihSaran(saranAktif.ul.children[saranAktif.i].getAttribute('data-nilai')); }
+    else if (e.key === 'Escape') { e.preventDefault(); tutupSaran(); }
+    else if (e.key === 'Tab') tutupSaran();
+  });
+  wadah.addEventListener('mousedown', function (e) { const li = e.target.closest('.saran-list [role="option"]'); if (li) { e.preventDefault(); pilihSaran(li.getAttribute('data-nilai')); } });
+}
+// ===== AKHIR BLOK: SARAN_ISIAN =====
+
+
+// ===== BLOK: M19_RIWAYAT_INPUT (PRIVAT, Admin) =====
+S.st.rwy = { hal: 1, per: 15 };
+function muatRiwayat(paksa) {
+  if (S.ad.rwy && !paksa) return renderRiwayat();
+  $('rwy-body').innerHTML = '<tr><td colspan="7" class="sel-memuat">Memuat data...</td></tr>';
+  panggil('listRiwayatForm').then(function (d) { S.ad.rwy = d; isiOrangRiwayat(); renderRiwayat(); }).catch(function (e) { gagalTabel('rwy-body', 7, e); });
+}
+function isiOrangRiwayat() {
+  const peran = $('rwy-peran').value, sel = $('rwy-orang-pilih'), pilih = sel.value, seen = {};
+  const orang = (S.ad.rwy || []).filter(function (r) { return !peran || r.Peran === peran; }).filter(function (r) { if (seen[r.Username]) return false; seen[r.Username] = 1; return true; })
+    .map(function (r) { return { v: r.Username, l: r.Nama + ' (' + r.Username + ')' }; }).sort(function (a, b) { return a.l.localeCompare(b.l); });
+  isiOpsi(sel, orang, '<option value="">Semua pengguna</option>');
+  sel.value = orang.some(function (o) { return o.v === pilih; }) ? pilih : '';
+}
+function renderRiwayat() {
+  const st = S.st.rwy, peran = $('rwy-peran').value, orang = $('rwy-orang-pilih').value, form = $('rwy-form').value, q = $('rwy-cari').value.trim().toLowerCase();
+  const rows = (S.ad.rwy || []).filter(function (r) {
+    return (!peran || r.Peran === peran) && (!orang || r.Username === orang) && (!form || r.Form === form) &&
+      (!q || [r.Nama, r.Username, r.KKMP, r.Kecamatan].join(' ').toLowerCase().indexOf(q) > -1);
+  });
+  $('rwy-total').textContent = angka(rows.length);
+  $('rwy-baru').textContent = angka(rows.filter(function (r) { return r.Jenis === 'Input baru'; }).length);
+  $('rwy-ubah').textContent = angka(rows.filter(function (r) { return r.Jenis === 'Pembaruan'; }).length);
+  $('rwy-orang').textContent = angka(new Set(rows.map(function (r) { return r.Username; })).size);
+  batasHal(st, rows.length, st.per);
+  const awal = (st.hal - 1) * st.per;
+  $('rwy-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
+    const w = String(r.Waktu || '').split(' ');
+    return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="nowrap">' + esc(w[0] || '') + '<span class="sel-sub">' + esc(w[1] || '') + '</span></td>' +
+      '<td class="nowrap"><b>' + esc(r.Nama) + '</b><span class="sel-sub">' + esc(r.Username) + (r.Peran ? ' · ' + esc(r.Peran) : '') + '</span></td>' +
+      '<td class="nowrap">' + esc(r.KKMP) + (r.Kecamatan ? '<span class="sel-sub">' + esc(r.Kecamatan) + '</span>' : '') + '</td>' +
+      '<td class="nowrap">' + esc(r.Form) + '</td>' +
+      '<td class="tc">' + (r.Jenis ? lencana(r.Jenis, r.Jenis === 'Input baru' ? 'ln-sukses' : 'ln-info', r.Jenis === 'Input baru' ? 'add_circle' : 'edit') : '<span class="teks-redup">–</span>') + '</td>' +
+      '<td>' + (r.Rincian ? esc(r.Rincian) : '<span class="teks-redup">–</span>') + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="sel-kosong">' + ((S.ad.rwy || []).length ? 'Riwayat tidak ditemukan untuk filter ini.' : 'Belum ada riwayat input dari Form Input Data KKMP.') + '</td></tr>';
+  $('rwy-info').textContent = infoRentang(awal, st.per, rows.length, 'riwayat');
+  paginasi('rwy-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderRiwayat(); });
+}
+function pasangEventRiwayat() {
+  $('rwy-muat').addEventListener('click', function () { muatRiwayat(true); });
+  $('rwy-peran').addEventListener('change', function () { isiOrangRiwayat(); S.st.rwy.hal = 1; renderRiwayat(); });
+  ['rwy-orang-pilih', 'rwy-form'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rwy.hal = 1; renderRiwayat(); }); });
+  $('rwy-cari').addEventListener('input', tunda(function () { S.st.rwy.hal = 1; renderRiwayat(); }));
+}
+// ===== AKHIR BLOK: M19_RIWAYAT_INPUT =====
+
+
 // ===== BLOK: M14_HASIL_VERVAL (PRIVAT) =====
 // IKON_LAIN:add_circle,sync,content_copy,table_view,upload_file,attach_file,picture_as_pdf,download,photo_library,sticky_note_2,open_in_full,image_not_supported,bar_chart,donut_large,verified,rule,cancel,task_alt,draft,block,check_circle,pending,add_a_photo,error,visibility,edit,delete,add_task,close
 // Semua data & foto diambil lewat API yang diperiksa sesinya di server. Menu yang disembunyikan di sini
 // hanya kenyamanan tampilan; pembatasan sebenarnya ada di backend (cekSesi per peran).
 const AKSES_AD = {
-  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], usaha: ['Admin', 'Akses Monitoring'], lahan: ['Admin', 'Akses Monitoring'], pendampingan: ['Admin', 'Akses Monitoring'], pengurus: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'],
+  ringkasan: ['Admin'], koperasi: ['Admin', 'Akses Monitoring'], usaha: ['Admin', 'Akses Monitoring'], lahan: ['Admin', 'Akses Monitoring'], pendampingan: ['Admin', 'Akses Monitoring'], pengurus: ['Admin', 'Akses Monitoring'], rat: ['Admin'], gerai: ['Admin'], berita: ['Admin'], pustaka: ['Admin'], konten: ['Admin'], pesan: ['Admin'], pengguna: ['Admin'], riwayat: ['Admin'],
   'verval-rekap': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-daftar': ['Admin', 'Petugas Verval', 'Akses Monitoring'],
   'verval-detail': ['Admin', 'Petugas Verval', 'Akses Monitoring'], 'verval-input': ['Admin', 'Petugas Verval']
 };
@@ -4167,7 +4265,7 @@ function pasangEvent() {
   $('kop-cari').addEventListener('input', tunda(function () { S.st.kop.hal = 1; renderKop(); }));
   $('form-koperasi').addEventListener('submit', simpanKop);
   pasangEventKop();
-  pasangEventForm(); pasangEventPdpPgr();
+  pasangEventForm(); pasangEventPdpPgr(); pasangEventRiwayat(); pasangSaran($('form-kkmp'));
   $('rat-tambah').addEventListener('click', function () { formRat(''); });
   ['rat-filter-tahun', 'rat-filter-status'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rat.hal = 1; renderRat(); }); });
   $('rat-cari').addEventListener('input', tunda(function () { S.st.rat.hal = 1; renderRat(); }));
@@ -4251,7 +4349,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-5';
+const VERSI_UI = '2026.12.07-6';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
