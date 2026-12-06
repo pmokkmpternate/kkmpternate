@@ -2509,9 +2509,9 @@ function tanyaAsisten(topik, teksPengguna) {
 // ===== BLOK: M17_FORM_INPUT_KKMP (PRIVAT, wajib login) =====
 // Halaman /form (atau ?hal=form): Pendamping & Admin mengisi data usaha, pendampingan, kerja sama, akta & pengurus satu KKMP.
 // Tampilan hanya pengarah; setiap data diperiksa sesi & perannya di server (formDaftarKkmp/formAmbil/formSimpan → cekSesi).
-S.fm = { daftar: [], meta: {}, idKop: '', awal: {}, data: null, n: 0, pilih: '', tab: 'usaha' };
+S.fm = { daftar: [], meta: {}, idKop: '', awal: {}, data: null, n: 0, pilih: '', tab: 'pengurus' };
 // Data KKMP dipecah menjadi 5 Form. Setiap Form dikumpulkan, dicek perubahan & kelengkapannya, dan disimpan sendiri.
-const FM_TAB = ['usaha', 'pendampingan', 'bantuan', 'kemitraan', 'pengurus'];
+const FM_TAB = ['pengurus', 'usaha', 'pendampingan', 'bantuan', 'kemitraan'];
 const FM_LABEL = { usaha: 'Jenis Usaha', pendampingan: 'Pengajuan KUR', bantuan: 'Bantuan Sarana Usaha', kemitraan: 'Kerja Sama & Kemitraan', pengurus: 'Akta & Pengurus' };
 const FM_ST_TEKS = { lengkap: 'Lengkap', sebagian: 'Belum lengkap', kosong: 'Belum diisi' };
 // Status kelengkapan satu Form: 'lengkap' | 'sebagian' | 'kosong', beserta daftar isian yang masih kosong.
@@ -2655,7 +2655,7 @@ function muatFormKop(id) {
     const k = S.fm.daftar.filter(function (x) { return x.ID === id; })[0];
     if (k) { k.status = k.status || {}; FM_TAB.forEach(function (b) { k.status[b] = stTersimpan(b); }); }
     statusForm();
-    pilihTab(S.fm.tabAwal || S.fm.tab || 'usaha', true); S.fm.tabAwal = '';
+    pilihTab(S.fm.tabAwal || S.fm.tab || 'pengurus', true); S.fm.tabAwal = '';
   }).catch(function (e) { toast(e.message, true); $('fm-status').innerHTML = '<div class="gagal" role="alert">' + esc(e.message) + '</div>'; })
     .then(function () { sel.disabled = false; });
 }
@@ -2702,7 +2702,7 @@ function isiBagian(b, d) {
 }
 // Pindah tab. Perubahan yang belum disimpan pada tab aktif ditanyakan dulu.
 function pilihTab(b, paksa, fokus) {
-  if (FM_TAB.indexOf(b) === -1) b = 'usaha';
+  if (FM_TAB.indexOf(b) === -1) b = 'pengurus';
   const lanjut = function () {
     S.fm.tab = b;
     FM_TAB.forEach(function (x) {
@@ -3215,12 +3215,16 @@ function pasangSaran(wadah) {
 // ===== AKHIR BLOK: SARAN_ISIAN =====
 
 
-// ===== BLOK: M19_RIWAYAT_INPUT (PRIVAT, Admin) =====
+// ===== BLOK: M19_AKTIVITAS_TERBARU (PRIVAT, Admin) =====
+// Seluruh aktivitas pengguna non-Admin: login, unduh, input, ubah, hapus. Aktivitas Administrator tidak dicatat (backend).
 S.st.rwy = { hal: 1, per: 15 };
+const KELAS_KATEGORI = { 'Login': ['ln-info', 'login'], 'Logout': ['ln-netral', 'logout'], 'Login Gagal': ['ln-bahaya', 'error'], 'Unduh Data': ['ln-teal', 'download'],
+  'Input Data': ['ln-sukses', 'add_circle'], 'Ubah Data': ['ln-perhatian', 'edit'], 'Hapus Data': ['ln-bahaya', 'delete'], 'Lainnya': ['ln-netral', 'history'] };
+function catatUnduhKlien(jenis, nama) { if (S.token && S.peran && S.peran !== 'Admin') panggil('catatUnduh', jenis, nama).catch(function () { /* pencatatan tidak menghambat unduhan */ }); }
 function muatRiwayat(paksa) {
   if (S.ad.rwy && !paksa) return renderRiwayat();
   $('rwy-body').innerHTML = '<tr><td colspan="7" class="sel-memuat">Memuat data...</td></tr>';
-  panggil('listRiwayatForm').then(function (d) { S.ad.rwy = d; isiOrangRiwayat(); renderRiwayat(); }).catch(function (e) { gagalTabel('rwy-body', 7, e); });
+  panggil('listAktivitas').then(function (d) { S.ad.rwy = d; isiOrangRiwayat(); renderRiwayat(); }).catch(function (e) { gagalTabel('rwy-body', 7, e); });
 }
 function isiOrangRiwayat() {
   const peran = $('rwy-peran').value, sel = $('rwy-orang-pilih'), pilih = sel.value, seen = {};
@@ -3230,36 +3234,34 @@ function isiOrangRiwayat() {
   sel.value = orang.some(function (o) { return o.v === pilih; }) ? pilih : '';
 }
 function renderRiwayat() {
-  const st = S.st.rwy, peran = $('rwy-peran').value, orang = $('rwy-orang-pilih').value, form = $('rwy-form').value, q = $('rwy-cari').value.trim().toLowerCase();
+  const st = S.st.rwy, peran = $('rwy-peran').value, orang = $('rwy-orang-pilih').value, kat = $('rwy-kat').value, q = $('rwy-cari').value.trim().toLowerCase();
   const rows = (S.ad.rwy || []).filter(function (r) {
-    return (!peran || r.Peran === peran) && (!orang || r.Username === orang) && (!form || r.Form === form) &&
-      (!q || [r.Nama, r.Username, r.KKMP, r.Kecamatan].join(' ').toLowerCase().indexOf(q) > -1);
+    return (!peran || r.Peran === peran) && (!orang || r.Username === orang) && (!kat || r.Kategori === kat) &&
+      (!q || [r.Nama, r.Username, r.Aktivitas, r.Objek, r.Keterangan].join(' ').toLowerCase().indexOf(q) > -1);
   });
-  $('rwy-total').textContent = angka(rows.length);
-  $('rwy-baru').textContent = angka(rows.filter(function (r) { return r.Jenis === 'Input baru'; }).length);
-  $('rwy-ubah').textContent = angka(rows.filter(function (r) { return r.Jenis === 'Pembaruan'; }).length);
-  $('rwy-orang').textContent = angka(new Set(rows.map(function (r) { return r.Username; })).size);
+  const n = function (k) { return rows.filter(function (r) { return k.indexOf(r.Kategori) > -1; }).length; };
+  $('rwy-total').textContent = angka(rows.length); $('rwy-login').textContent = angka(n(['Login']));
+  $('rwy-unduh').textContent = angka(n(['Unduh Data'])); $('rwy-input').textContent = angka(n(['Input Data', 'Ubah Data', 'Hapus Data']));
   batasHal(st, rows.length, st.per);
   const awal = (st.hal - 1) * st.per;
   $('rwy-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
-    const w = String(r.Waktu || '').split(' ');
+    const w = String(r.Waktu || '').split(' '), kk = KELAS_KATEGORI[r.Kategori] || KELAS_KATEGORI.Lainnya;
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="nowrap">' + esc(w[0] || '') + '<span class="sel-sub">' + esc(w[1] || '') + '</span></td>' +
       '<td class="nowrap"><b>' + esc(r.Nama) + '</b><span class="sel-sub">' + esc(r.Username) + (r.Peran ? ' · ' + esc(r.Peran) : '') + '</span></td>' +
-      '<td class="nowrap">' + esc(r.KKMP) + (r.Kecamatan ? '<span class="sel-sub">' + esc(r.Kecamatan) + '</span>' : '') + '</td>' +
-      '<td class="nowrap">' + esc(r.Form) + '</td>' +
-      '<td class="tc">' + (r.Jenis ? lencana(r.Jenis, r.Jenis === 'Input baru' ? 'ln-sukses' : 'ln-info', r.Jenis === 'Input baru' ? 'add_circle' : 'edit') : '<span class="teks-redup">–</span>') + '</td>' +
-      '<td>' + (r.Rincian ? esc(r.Rincian) : '<span class="teks-redup">–</span>') + '</td></tr>';
-  }).join('') : '<tr><td colspan="7" class="sel-kosong">' + ((S.ad.rwy || []).length ? 'Log tidak ditemukan untuk filter ini.' : 'Belum ada log dari Form Input Data KKMP.') + '</td></tr>';
-  $('rwy-info').textContent = infoRentang(awal, st.per, rows.length, 'log');
-  paginasi('rwy-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderRiwayat(); });
+      '<td class="nowrap">' + lencana(r.Kategori, kk[0], kk[1]) + '</td><td class="akt-sel">' + esc(r.Aktivitas) + '</td>' +
+      '<td class="akt-objek">' + (r.Objek ? esc(r.Objek) : '<span class="teks-redup">–</span>') + '</td>' +
+      '<td>' + (r.Keterangan ? esc(r.Keterangan) : '<span class="teks-redup">–</span>') + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="sel-kosong">' + ((S.ad.rwy || []).length ? 'Aktivitas tidak ditemukan untuk filter ini.' : 'Belum ada aktivitas pengguna yang tercatat.') + '</td></tr>';
+  $('rwy-info').textContent = infoRentang(awal, st.per, rows.length, 'aktivitas');
+  paginasi('rwy-pag', rows.length, st.hal, st.per, '', function (x) { st.hal = x; renderRiwayat(); });
 }
 function pasangEventRiwayat() {
   $('rwy-muat').addEventListener('click', function () { muatRiwayat(true); });
   $('rwy-peran').addEventListener('change', function () { isiOrangRiwayat(); S.st.rwy.hal = 1; renderRiwayat(); });
-  ['rwy-orang-pilih', 'rwy-form'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rwy.hal = 1; renderRiwayat(); }); });
+  ['rwy-orang-pilih', 'rwy-kat'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.rwy.hal = 1; renderRiwayat(); }); });
   $('rwy-cari').addEventListener('input', tunda(function () { S.st.rwy.hal = 1; renderRiwayat(); }));
 }
-// ===== AKHIR BLOK: M19_RIWAYAT_INPUT =====
+// ===== AKHIR BLOK: M19_AKTIVITAS_TERBARU =====
 
 
 // ===== BLOK: M14_HASIL_VERVAL (PRIVAT) =====
@@ -3555,7 +3557,7 @@ function blobBerkas(fid) {
     return S.vrv.blob[fid];
   });
 }
-function unduhBerkas(url, nama) { const a = document.createElement('a'); a.href = url; a.download = nama || 'lampiran-verval.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
+function unduhBerkas(url, nama) { catatUnduhKlien('unduh', nama); const a = document.createElement('a'); a.href = url; a.download = nama || 'lampiran-verval.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
 function bukaPdfVrv(fid) {
   toast('Membuka dokumen PDF…');
   blobBerkas(fid).then(function (url) {
@@ -4205,7 +4207,7 @@ function pasangEvent() {
   $('brt-cari').addEventListener('input', tunda(function () { S.st.brt.hal = 1; renderBerita(); }));
 
   window.addEventListener('scroll', aturProgresBaca, { passive: true });
-  $('dt-print').addEventListener('click', function () { window.print(); });
+  $('dt-print').addEventListener('click', function () { catatUnduhKlien('cetak', ($('dt-nama') || {}).textContent || 'Detail hasil verval'); window.print(); });
   $('dt-copy').addEventListener('click', function () { salinTeks(tautanBerita(S.pub.detailId) || $('dt-judul').textContent).then(function (ok) { toast(ok ? 'Tautan berita disalin.' : 'Tautan tidak dapat disalin otomatis.', !ok); }); });
   $('dt-share').addEventListener('click', function () {
     const url = tautanBerita(S.pub.detailId), judul = $('dt-judul').textContent;
@@ -4349,7 +4351,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-8';
+const VERSI_UI = '2026.12.07-10';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
