@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.12.09-1">
+  <meta name="kkmp-versi" content="2026.12.09-3">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,expand_more,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,undo,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.12.09-1">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.09-3">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -1836,7 +1836,7 @@
     <form id="form-kkmp" class="fm-form" novalidate hidden>
       <section class="kartu fm-modul" aria-labelledby="fm-modul-judul">
         <div class="fm-modul-kepala"><h2 class="h-kartu" id="fm-modul-judul">Daftar 5 Modul Pengisian KKMP</h2><p class="teks-redup teks-kecil">Pilih modul di bawah untuk mulai mengisi data. Setiap modul disimpan terpisah.</p></div>
-        <ul class="fm-legenda" aria-label="Keterangan status Form"><li><span class="fm-titik fm-titik-lengkap" aria-hidden="true"></span>Lengkap</li><li><span class="fm-titik fm-titik-sebagian" aria-hidden="true"></span>Belum lengkap</li><li><span class="fm-titik fm-titik-kosong" aria-hidden="true"></span>Belum diisi</li><li><span class="fm-label-ubah" aria-hidden="true">Diubah</span>Belum disimpan</li></ul>
+        <ul class="fm-legenda" aria-label="Keterangan status Form"><li><span class="fm-titik fm-titik-lengkap" aria-hidden="true"></span>Lengkap</li><li><span class="fm-titik fm-titik-sebagian" aria-hidden="true"></span>Belum lengkap</li><li><span class="fm-titik fm-titik-kosong" aria-hidden="true"></span>Belum diisi</li></ul>
         <ul class="fm-modul-daftar">
         <li><button type="button" class="fm-modul-item fm-tab" id="fm-tab-pengurus" data-fm-tab="pengurus" aria-haspopup="dialog"><span class="fm-tab-no" aria-hidden="true">01</span><span class="fm-modul-teks"><b>Akta &amp; Pengurus</b><span class="fm-modul-ket" id="fm-ket-pengurus"></span></span><span class="fm-modul-pil fm-tab-st" id="fm-st-pengurus">Belum diisi</span><span class="ik fm-modul-panah" aria-hidden="true">chevron_right</span></button></li>
         <li><button type="button" class="fm-modul-item fm-tab" id="fm-tab-usaha" data-fm-tab="usaha" aria-haspopup="dialog"><span class="fm-tab-no" aria-hidden="true">02</span><span class="fm-modul-teks"><b>Jenis Usaha</b><span class="fm-modul-ket" id="fm-ket-usaha"></span></span><span class="fm-modul-pil fm-tab-st" id="fm-st-usaha">Belum diisi</span><span class="ik fm-modul-panah" aria-hidden="true">chevron_right</span></button></li>
@@ -1934,10 +1934,10 @@
 
         </div>
       <div class="fm-sheet-kaki">
-        <div class="vf-aksi-kiri"><span class="teks-kecil teks-redup" id="fm-info">Belum ada perubahan.</span></div>
+        <div class="vf-aksi-kiri" hidden><span class="teks-kecil teks-redup" id="fm-info">Belum ada perubahan.</span></div>
         <div class="vf-aksi-kanan">
           <button class="btn btn-sekunder" id="fm-reset" type="button">Batalkan</button>
-          <button class="btn btn-utama" id="fm-simpan" type="submit"><span class="ik" aria-hidden="true">save</span><span id="fm-simpan-teks">Simpan Data</span></button>
+          <button class="btn btn-utama" id="fm-simpan" type="submit"><span class="ik" aria-hidden="true">save</span><span id="fm-simpan-teks">Simpan</span></button>
         </div>
       </div>
       </div>
@@ -2072,6 +2072,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.12.09-1"></script>
+<script src="js/app.js?v=2026.12.09-3"></script>
 </body>
 </html>

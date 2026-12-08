@@ -2650,7 +2650,7 @@ function statusForm() {
     const h = simpan ? cekFormKop(b, simpan) : { st: (k.status || {})[b] || 'kosong', kurang: [], terisi: 0, total: 0 };
     ['lengkap', 'sebagian', 'kosong'].forEach(function (x) { tab.classList.toggle('fm-st-' + x, h.st === x); });
     const tanpa = simpan && ((b === 'bantuan' && simpan.tanpaBantuan) || (b === 'kemitraan' && simpan.tanpaKemitraan) || (b === 'pendampingan' && simpan.tanpaKUR));
-    $('fm-st-' + b).textContent = FM_ST_TEKS[h.st] + (h.total && !tanpa ? ' (' + h.terisi + '/' + h.total + ')' : '');
+    $('fm-st-' + b).textContent = FM_ST_TEKS[h.st] + (h.st === 'sebagian' && h.total ? ' (' + h.terisi + '/' + h.total + ')' : '');
     let ket = '';
     if (tab.classList.contains('fm-tab-kotor')) ket = 'Ada perubahan yang belum disimpan';
     else if (tanpa) ket = b === 'bantuan' ? 'Tidak ada bantuan' : b === 'kemitraan' ? 'Tidak ada kerja sama' : 'Tidak ada pengajuan KUR';
@@ -2670,14 +2670,15 @@ function perbaruiSheet() {
   $('fm-sheet-judul').textContent = FM_LABEL[b];
   $('fm-sheet-sub').textContent = 'Modul ' + (i + 1) + ' dari ' + FM_TAB.length + ' · ' + namaKopForm(S.fm.idKop);
   const p = h.st === 'lengkap' ? 100 : h.total ? Math.round(h.terisi / h.total * 100) : 0;
-  $('fm-sheet-prog-teks').textContent = h.st === 'lengkap' && !h.total ? 'Lengkap' : h.terisi + '/' + h.total + ' isian terisi';
+  // angka isian hanya ditampilkan bila sebagian sudah terisi; selain itu cukup status
+  $('fm-sheet-prog-teks').textContent = h.st === 'sebagian' && h.total ? h.terisi + '/' + h.total + ' isian terisi' : FM_ST_TEKS[h.st];
   $('fm-sheet-prog').style.width = p + '%';
 }
 function bukaModul(b) {
   if (FM_TAB.indexOf(b) === -1) b = FM_TAB[0];
   S.fm.tab = b; S.fm.fokusAsal = $('fm-tab-' + b);
   FM_TAB.forEach(function (x) { $('fm-pnl-' + x).hidden = x !== b; $('fm-tab-' + x).classList.toggle('aktif', x === b); });
-  $('fm-simpan-teks').textContent = 'Simpan ' + FM_LABEL[b];
+  $('fm-simpan').setAttribute('aria-label', 'Simpan modul ' + FM_LABEL[b]); $('fm-reset').setAttribute('aria-label', 'Batalkan perubahan modul ' + FM_LABEL[b]);
   const sh = $('fm-sheet');
   $('fm-sheet-latar').hidden = false; sh.hidden = false; sh.style.transform = '';
   document.body.classList.add('fm-sheet-buka');
@@ -2910,8 +2911,8 @@ function anomaliKur() {
   if ($('fm-tanpa-kur').checked || !tot) return null;
   if (ang === null) return { kelas: 'info', teks: 'Jumlah anggota belum diisi pada Form 2 (Jenis Usaha), sehingga kewajaran total pengajuan KUR belum dapat diperiksa.' };
   if (tot > ang) return { kelas: 'bahaya', konfirmasi: true, teks: 'Anomali: total pengajuan KUR (' + angka(tot) + ') melebihi jumlah anggota KKMP (' + angka(ang) + '). Periksa kembali data pengajuan atau jumlah anggota.' };
-  if (tot < ang) return { kelas: 'perhatian', konfirmasi: true, teks: 'Perhatian: total pengajuan KUR (' + angka(tot) + ') kurang dari jumlah anggota KKMP (' + angka(ang) + '). Selisih ' + angka(ang - tot) + ' anggota — pastikan data sudah sesuai.' };
-  return { kelas: 'sukses', teks: 'Total pengajuan KUR sama dengan jumlah anggota KKMP (' + angka(ang) + ').' };
+  // pengajuan lebih sedikit dari jumlah anggota itu wajar (tidak semua anggota mengajukan KUR)
+  return { kelas: 'sukses', teks: angka(tot) + ' dari ' + angka(ang) + ' anggota KKMP mengajukan KUR.' };
 }
 function hitungForm() {
   const bt = barisData('bantuan'), jmlKat = function (k) { return bt.filter(function (x) { return x.KategoriBantuan === k; }).reduce(function (s, x) { return s + (Number(x.JumlahAnggota) || 0); }, 0); };
@@ -4676,7 +4677,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.09-1';
+const VERSI_UI = '2026.12.09-3';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
