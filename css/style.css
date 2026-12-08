@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.09-5'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.09-6'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -1362,7 +1362,17 @@ td.kode { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 
   .pdp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: stretch; }
 }
 @media (max-width: 639px) {
-  .fm-header .merek-teks { display: none; }
+  .fm-header .merek-teks { display: flex; min-width: 0; }
+  .fm-header .merek-judul { font-size: 13px; white-space: nowrap; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+  .fm-header .merek-teks { overflow: hidden; }
+  .fm-header .merek { gap: 8px; }
+  .fm-header .merek-logo { width: 36px; height: 36px; }
+  .fm-header { padding: 0 10px; }
+  .fm-header .ad-header-kanan .btn { width: 36px; height: 36px; min-width: 36px; padding: 0; }
+  .fm-header .merek-sub { font-size: 9.5px; white-space: nowrap; }
+  .fm-header .ad-header-kiri { min-width: 0; flex: 1; }
+  .fm-header .ad-header-kanan { gap: 2px; flex: none; }
+  .fm-header .avatar { display: none; }
   .fm-header #fm-ke-admin span:not(.ik) { display: none; }
   .fm-tingkat { grid-template-columns: auto 1fr; }
   .fm-tingkat .progres { grid-column: 1 / -1; }
