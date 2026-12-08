@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.09-3'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.09-5'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -216,6 +216,9 @@ textarea.input { resize: vertical; min-height: 96px; }
 .input-mata { padding-right: 52px; }
 .btn-mata { position: absolute; right: 4px; bottom: 1px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--teks-3); border-radius: var(--r-s); }
 .btn-mata:hover { color: var(--teks); }
+.mata-wadah { position: relative; display: block; }
+.mata-wadah .btn-mata { top: 50%; bottom: auto; transform: translateY(-50%); }
+.btn-mata:focus-visible { outline: 2px solid var(--merah); outline-offset: -2px; }
 .input-file { font-size: 14px; color: var(--teks-2); }
 .input-file::file-selector-button { margin-right: 12px; padding: 8px 14px; border-radius: var(--r-s); border: 1px solid var(--garis-kuat); background: var(--surface-3); color: var(--teks); font-weight: 600; cursor: pointer; }
 .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }

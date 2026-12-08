@@ -283,6 +283,8 @@ function tutupKonfirmasi(hasil) {
 let fokusDrawer = null;
 function bukaDrawer(id) {
   fokusDrawer = document.activeElement;
+  // password selalu tersembunyi lagi setiap jendela dibuka
+  document.querySelectorAll('[data-mata]').forEach(function (b) { const p = $(b.getAttribute('data-mata')); if (p) p.type = 'password'; b.querySelector('.ik').textContent = 'visibility'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^Sembunyikan /, 'Tampilkan ')); });
   document.querySelectorAll('.drawer.buka').forEach(function (d) { d.classList.remove('buka'); d.hidden = true; });
   const d = $(id);
   d.hidden = false; $('drawer-backdrop').hidden = false;
@@ -3104,15 +3106,17 @@ function muatPdp(paksa) {
   panggil('listPendampingan').then(function (d) { S.ad.pdp = d; renderPdp(); }).catch(function (e) { gagalTabel('pdp-body', 12, e); });
 }
 function renderPdp() {
-  const semua = S.ad.pdp || [], st = S.st.pdp, kec = $('pdp-filter-kec').value, q = $('pdp-cari').value.trim().toLowerCase();
+  const semua = S.ad.pdp || [], st = S.st.pdp, kec = $('pdp-filter-kec').value, isi = $('pdp-filter-isi').value, q = $('pdp-cari').value.trim().toLowerCase();
   const jml = function (k) { return semua.reduce(function (s, r) { return s + (Number(r[k]) || 0); }, 0); };
   const kur = jml('KURTotal'), setuju = jml('KURDisetujui');
-  $('pdp-terdaftar').textContent = 'Terdata: ' + semua.length + ' KKMP';
+  $('pdp-terdaftar').textContent = 'Terdata: ' + semua.filter(function (r) { return r.AdaData; }).length + ' dari ' + semua.length + ' KKMP';
   $('pdp-kur').textContent = angka(kur); $('pdp-setuju').textContent = angka(setuju); $('pdp-tingkat').textContent = persen(pct(setuju, kur));
   $('pdp-bantuan').textContent = angka(jml('BantuanSarana') + jml('BantuanPeralatan'));
   $('pdp-mitra').textContent = angka(semua.reduce(function (s, r) { return s + r.kemitraan.filter(function (m) { return m.StatusKerjaSama === 'Aktif'; }).length; }, 0));
   const rows = semua.filter(function (r) {
     if (kec && r.Kecamatan !== kec) return false;
+    if (isi === 'ada' && !r.AdaData) return false;
+    if (isi === 'belum' && r.AdaData) return false;
     if (!q) return true;
     return [r.NamaKKMP, r.Kelurahan, r.Kecamatan, r.JenisBantuan, r.SumberBantuan].concat((r.bantuan || []).map(function (x) { return x.JenisBantuan + ' ' + x.SumberBantuan; })).concat(r.kemitraan.map(function (m) { return m.PihakMitra + ' ' + m.BidangKerjaSama + ' ' + m.BentukKerjaSama; })).join(' ').toLowerCase().indexOf(q) > -1;
   });
@@ -3128,7 +3132,7 @@ function renderPdp() {
       '<td class="tc nowrap">' + (r.TingkatPersetujuan === '' ? '<span class="teks-redup">–</span>' : persen(r.TingkatPersetujuan)) + '</td>' +
       '<td class="fm-sel-lebar tc">' + (r.TanpaBantuan ? '<span class="teks-redup">Tidak ada bantuan</span>' : (r.bantuan || []).length ? '<ul class="fm-sel-daftar">' + r.bantuan.map(function (x) { return '<li><b>' + esc(x.JenisBantuan) + '</b>' + (x.JumlahAnggota !== '' ? ' · ' + angka(x.JumlahAnggota) + ' anggota' : '') + (x.KategoriBantuan ? ' ' + lencana(x.KategoriBantuan === 'Sarana Usaha' ? 'Sarana' : 'Peralatan', x.KategoriBantuan === 'Sarana Usaha' ? 'ln-info' : 'ln-teal') : '') + (x.SumberBantuan ? '<span class="sel-sub">' + esc(x.SumberBantuan) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : sel0(r.JenisBantuan) + (r.SumberBantuan ? '<span class="sel-sub">' + esc(r.SumberBantuan) + '</span>' : '')) + '</td>' +
       '<td class="tc nowrap">' + sel0(r.BantuanSarana) + ' / ' + sel0(r.BantuanPeralatan) + '</td><td class="fm-sel-lebar tc">' + mitra + '</td>' +
-      '<td class="tc kop-aksi-sel">' + (admin ? tombolAksi('data-ubah-pdp', 'data-hapus-pdp', r.IDKoperasi, 'data pendampingan ' + r.NamaKKMP) : '') + '</td></tr>';
+      '<td class="tc kop-aksi-sel">' + (admin ? (r.AdaData ? tombolAksi('data-ubah-pdp', 'data-hapus-pdp', r.IDKoperasi, 'data pendampingan ' + r.NamaKKMP) : '<div class="aksi-sel"><button type="button" class="btn btn-ikon btn-hantu btn-kecil" data-ubah-pdp="' + esc(r.IDKoperasi) + '" aria-label="Isi data pendampingan ' + esc(r.NamaKKMP) + '">' + ik('edit') + '</button></div>') : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="12" class="sel-kosong">' + (semua.length ? 'Data pendampingan tidak ditemukan.' : 'Belum ada data pendampingan. Data diisi melalui Form Input Data KKMP.') + '</td></tr>';
   $('pdp-info').textContent = infoRentang(awal, st.per, rows.length, 'KKMP');
   paginasi('pdp-pag', rows.length, st.hal, st.per, '', function (n) { st.hal = n; renderPdp(); });
@@ -3252,7 +3256,7 @@ function eksporPgrXlsx(btn) {
 function pasangEventPdpPgr() {
   $('pdp-ekspor').addEventListener('click', function () { eksporPdpXlsx(this); });
   $('pgr-ekspor').addEventListener('click', function () { eksporPgrXlsx(this); });
-  $('pdp-filter-kec').addEventListener('change', function () { S.st.pdp.hal = 1; renderPdp(); });
+  ['pdp-filter-kec', 'pdp-filter-isi'].forEach(function (id) { $(id).addEventListener('change', function () { S.st.pdp.hal = 1; renderPdp(); }); });
   $('pgr-filter-kec').addEventListener('change', function () { S.st.pgr.hal = 1; renderPgr(); });
   $('pdp-cari').addEventListener('input', tunda(function () { S.st.pdp.hal = 1; renderPdp(); }));
   $('pgr-cari').addEventListener('input', tunda(function () { S.st.pgr.hal = 1; renderPgr(); }));
@@ -4558,6 +4562,15 @@ function pasangEvent() {
   document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('salah')) { e.target.classList.remove('salah'); e.target.removeAttribute('aria-invalid'); } });
 
   $('form-login').addEventListener('submit', prosesLogin);
+  // Tombol mata pada isian password (Kelola Pengguna): tampilkan/sembunyikan
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-mata]'); if (!b) return;
+    const p = $(b.getAttribute('data-mata')), lihat = p.type === 'password', nama = b.getAttribute('aria-label').replace(/^(Tampilkan|Sembunyikan) /, '');
+    p.type = lihat ? 'text' : 'password';
+    b.querySelector('.ik').textContent = lihat ? 'visibility_off' : 'visibility';
+    b.setAttribute('aria-pressed', lihat ? 'true' : 'false');
+    b.setAttribute('aria-label', (lihat ? 'Sembunyikan ' : 'Tampilkan ') + nama);
+  });
   $('login-mata').addEventListener('click', function () {
     const p = $('login-pass'), lihat = p.type === 'password';
     p.type = lihat ? 'text' : 'password';
@@ -4677,7 +4690,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.09-3';
+const VERSI_UI = '2026.12.09-5';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }

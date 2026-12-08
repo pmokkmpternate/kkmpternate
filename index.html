@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.12.09-3">
+  <meta name="kkmp-versi" content="2026.12.09-5">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,expand_more,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,undo,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.12.09-3">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.09-5">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -1066,6 +1066,7 @@
       <div class="kartu kartu-tabel">
         <div class="toolbar">
           <div class="medan medan-kecil"><label class="sr" for="pdp-filter-kec">Filter kecamatan</label><select class="input" id="pdp-filter-kec"><option value="">Semua Kecamatan</option></select></div>
+          <div class="medan medan-kecil"><label class="sr" for="pdp-filter-isi">Filter kelengkapan</label><select class="input" id="pdp-filter-isi"><option value="">Semua KKMP</option><option value="ada">Sudah ada data</option><option value="belum">Belum ada data</option></select></div>
           <div class="medan medan-cari"><label class="sr" for="pdp-cari">Cari KKMP, bantuan, atau mitra</label><span class="ik medan-ikon" aria-hidden="true">search</span><input class="input" id="pdp-cari" type="search" placeholder="Cari KKMP, bantuan, atau mitra..."></div>
           <button class="btn btn-navy btn-ekspor-kop" id="pdp-ekspor" type="button"><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Ekspor Data (Excel)</span></button>
         </div>
@@ -1520,8 +1521,8 @@
         <div class="medan"><label class="label" for="uf-peran">Peran</label><select class="input" id="uf-peran"><option value="Petugas Verval">Petugas Verval</option><option value="Pendamping">Pendamping</option><option value="Akses Monitoring">Akses Monitoring</option><option value="Admin">Admin</option></select></div>
         <div class="medan"><label class="label" for="uf-aktif">Hak akses</label><select class="input" id="uf-aktif"><option value="Ya">Aktif (diberikan)</option><option value="Tidak">Nonaktif (dicabut)</option></select></div>
       </div>
-      <div class="medan"><label class="label" for="uf-pass" id="uf-pass-label">Password <abbr title="wajib">*</abbr></label><input class="input" id="uf-pass" type="password" autocomplete="new-password" aria-describedby="uf-pass-bantu"><span class="bantuan" id="uf-pass-bantu">Minimal 8 karakter, mengandung huruf dan angka. Password disimpan dalam bentuk hash.</span></div>
-      <div class="medan"><label class="label" for="uf-pass2">Ulangi password</label><input class="input" id="uf-pass2" type="password" autocomplete="new-password"></div>
+      <div class="medan"><label class="label" for="uf-pass" id="uf-pass-label">Password <abbr title="wajib">*</abbr></label><span class="mata-wadah"><input class="input input-mata" id="uf-pass" type="password" autocomplete="new-password" aria-describedby="uf-pass-bantu"><button class="btn-mata" type="button" data-mata="uf-pass" aria-controls="uf-pass" aria-label="Tampilkan password" aria-pressed="false"><span class="ik" aria-hidden="true">visibility</span></button></span><span class="bantuan" id="uf-pass-bantu">Minimal 8 karakter, mengandung huruf dan angka. Password disimpan dalam bentuk hash.</span></div>
+      <div class="medan"><label class="label" for="uf-pass2">Ulangi password</label><span class="mata-wadah"><input class="input input-mata" id="uf-pass2" type="password" autocomplete="new-password"><button class="btn-mata" type="button" data-mata="uf-pass2" aria-controls="uf-pass2" aria-label="Tampilkan ulangan password" aria-pressed="false"><span class="ik" aria-hidden="true">visibility</span></button></span></div>
     </form>
     <div class="drawer-foot"><button class="btn btn-sekunder" type="button" data-tutup>Batal</button><button class="btn btn-utama" type="submit" form="form-pengguna" id="uf-simpan"><span class="ik" aria-hidden="true">save</span><span>Simpan</span></button></div>
   </aside>
@@ -2072,6 +2073,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.12.09-3"></script>
+<script src="js/app.js?v=2026.12.09-5"></script>
 </body>
 </html>
