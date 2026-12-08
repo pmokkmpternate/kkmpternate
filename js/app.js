@@ -2570,7 +2570,7 @@ function cekFormKop(b, d) {
     POSISI_WAJIB_FORM.forEach(function (pos) { cek(g.some(function (x) { return x.Posisi === pos && isi(x.NamaLengkap); }), pos); });
     baris(g, [['JenisKelamin', 'Jenis kelamin'], ['NomorHP', 'Nomor HP']], 'Pengurus');
   }
-  return { st: !terisi ? 'kosong' : terisi === total ? 'lengkap' : 'sebagian', kurang: kurang };
+  return { st: !terisi ? 'kosong' : terisi === total ? 'lengkap' : 'sebagian', kurang: kurang, terisi: terisi, total: total };
 }
 
 const FM_RP = ['fu-transaksi', 'fu-pokok', 'fu-wajib'];
@@ -2641,45 +2641,98 @@ function stTersimpan(b) {
 function statusForm() {
   const k = S.fm.daftar.filter(function (x) { return x.ID === S.fm.idKop; })[0];
   const total = S.fm.daftar.length, n = FM_TAB.length, lengkap = S.fm.daftar.filter(function (x) { return bagianTerisi(x) === n; }).length;
-  if (!k) { $('fm-status').innerHTML = '<p class="teks-redup teks-kecil">' + angka(lengkap) + ' dari ' + angka(total) + ' KKMP telah melengkapi seluruh Form. Pilih KKMP untuk mulai mengisi data.</p>'; return; }
-  $('fm-status').innerHTML = '<p class="teks-redup teks-kecil"><b>' + esc(k.NamaKKMP) + '</b>: ' + bagianTerisi(k) + ' dari ' + n + ' Form sudah lengkap.</p>';
-  const j = k.jumlah || {}, ket = { bantuan: j.bantuan ? j.bantuan + ' jenis' : '', kemitraan: j.kemitraan ? j.kemitraan + ' kerja sama' : '', pengurus: j.pengurus ? j.pengurus + ' pengurus' : '' };
+  if (!k) { $('fm-status').innerHTML = '<p class="teks-redup teks-kecil">' + angka(lengkap) + ' dari ' + angka(total) + ' KKMP telah melengkapi seluruh modul. Pilih KKMP untuk mulai mengisi data.</p>'; return; }
+  const selesai = bagianTerisi(k), p = Math.round(selesai / n * 100);
+  $('fm-status').innerHTML = '<div class="fm-progres-kop"><div class="fm-progres-teks"><span><b>' + selesai + ' dari ' + n + '</b> modul selesai</span><b>' + p + '%</b></div>' +
+    '<div class="progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="Kelengkapan modul ' + esc(k.NamaKKMP) + '"><div class="progres-isi pi-hijau" style="width:' + p + '%"></div></div></div>';
   FM_TAB.forEach(function (b) {
-    const st = stTersimpan(b), tab = $('fm-tab-' + b);
-    ['lengkap', 'sebagian', 'kosong'].forEach(function (x) { tab.classList.toggle('fm-st-' + x, st === x); });
-    const tanpa = S.fm.idKop && S.fm.awal[b] && ((b === 'bantuan' && JSON.parse(S.fm.awal[b]).tanpaBantuan) || (b === 'kemitraan' && JSON.parse(S.fm.awal[b]).tanpaKemitraan));
-    $('fm-st-' + b).textContent = FM_ST_TEKS[st] + (tanpa ? ' · tidak ada' : st !== 'kosong' && ket[b] ? ' · ' + ket[b] : '');
-    tab.setAttribute('aria-label', 'Form ' + (FM_TAB.indexOf(b) + 1) + ' ' + FM_LABEL[b] + ': ' + FM_ST_TEKS[st]);
+    const tab = $('fm-tab-' + b), simpan = S.fm.awal[b] ? JSON.parse(S.fm.awal[b]) : null;
+    const h = simpan ? cekFormKop(b, simpan) : { st: (k.status || {})[b] || 'kosong', kurang: [], terisi: 0, total: 0 };
+    ['lengkap', 'sebagian', 'kosong'].forEach(function (x) { tab.classList.toggle('fm-st-' + x, h.st === x); });
+    const tanpa = simpan && ((b === 'bantuan' && simpan.tanpaBantuan) || (b === 'kemitraan' && simpan.tanpaKemitraan) || (b === 'pendampingan' && simpan.tanpaKUR));
+    $('fm-st-' + b).textContent = FM_ST_TEKS[h.st] + (h.total && !tanpa ? ' (' + h.terisi + '/' + h.total + ')' : '');
+    let ket = '';
+    if (tab.classList.contains('fm-tab-kotor')) ket = 'Ada perubahan yang belum disimpan';
+    else if (tanpa) ket = b === 'bantuan' ? 'Tidak ada bantuan' : b === 'kemitraan' ? 'Tidak ada kerja sama' : 'Tidak ada pengajuan KUR';
+    else if (h.st === 'lengkap') ket = 'Semua isian sudah lengkap';
+    else if (h.kurang.length) ket = h.st === 'kosong' ? 'Belum ada data' : h.kurang.slice(0, 2).join(', ') + (h.kurang.length > 2 ? ', …' : '') + ' belum diisi';
+    $('fm-ket-' + b).textContent = ket;
+    tab.setAttribute('aria-label', 'Modul ' + (FM_TAB.indexOf(b) + 1) + ', ' + FM_LABEL[b] + ': ' + FM_ST_TEKS[h.st] + (ket ? '. ' + ket : ''));
   });
-  perbaruiDd();
+  perbaruiSheet();
 }
-// Kotak di atas Form aktif: menyebutkan isian yang belum lengkap (dihitung dari isian saat ini).
-// Tombol dropdown Form menampilkan nomor, nama, dan status Form yang sedang dibuka.
-function perbaruiDd() {
-  const b = S.fm.tab, t = $('fm-tab-' + b), dd = $('fm-dd'); if (!t || !dd) return;
-  ['fm-st-lengkap', 'fm-st-sebagian', 'fm-st-kosong', 'fm-tab-kotor'].forEach(function (c) { dd.classList.toggle(c, t.classList.contains(c)); });
-  $('fm-dd-no').textContent = ('0' + (FM_TAB.indexOf(b) + 1)).slice(-2);
-  $('fm-dd-judul').textContent = FM_LABEL[b];
-  $('fm-dd-st').textContent = $('fm-st-' + b).textContent;
+// ---- Bottom sheet (HP) / dialog (desktop) untuk satu modul ----
+function perbaruiSheet() {
+  const b = S.fm.tab; if (!b || !$('fm-sheet')) return;
+  const i = FM_TAB.indexOf(b), h = cekFormKop(b, kumpulkanBagian(b)), sh = $('fm-sheet');
+  ['lengkap', 'sebagian', 'kosong'].forEach(function (x) { sh.classList.toggle('fm-st-' + x, h.st === x); });
+  $('fm-sheet-no').textContent = ('0' + (i + 1)).slice(-2);
+  $('fm-sheet-judul').textContent = FM_LABEL[b];
+  $('fm-sheet-sub').textContent = 'Modul ' + (i + 1) + ' dari ' + FM_TAB.length + ' · ' + namaKopForm(S.fm.idKop);
+  const p = h.st === 'lengkap' ? 100 : h.total ? Math.round(h.terisi / h.total * 100) : 0;
+  $('fm-sheet-prog-teks').textContent = h.st === 'lengkap' && !h.total ? 'Lengkap' : h.terisi + '/' + h.total + ' isian terisi';
+  $('fm-sheet-prog').style.width = p + '%';
 }
-function bukaDd() {
-  const l = $('fm-dd-daftar'); l.hidden = false; $('fm-dd').setAttribute('aria-expanded', 'true');
-  sorotDd(FM_TAB.indexOf(S.fm.tab)); l.focus();
+function bukaModul(b) {
+  if (FM_TAB.indexOf(b) === -1) b = FM_TAB[0];
+  S.fm.tab = b; S.fm.fokusAsal = $('fm-tab-' + b);
+  FM_TAB.forEach(function (x) { $('fm-pnl-' + x).hidden = x !== b; $('fm-tab-' + x).classList.toggle('aktif', x === b); });
+  $('fm-simpan-teks').textContent = 'Simpan ' + FM_LABEL[b];
+  const sh = $('fm-sheet');
+  $('fm-sheet-latar').hidden = false; sh.hidden = false; sh.style.transform = '';
+  document.body.classList.add('fm-sheet-buka');
+  $('fm-sheet-isi').scrollTop = 0;
+  tandaiFm();
+  requestAnimationFrame(function () { sh.classList.add('tampil'); $('fm-sheet-latar').classList.add('tampil'); });
+  setTimeout(function () { $('fm-sheet-tutup').focus({ preventScroll: true }); }, 60);
 }
-function tutupDd(fokus) { $('fm-dd-daftar').hidden = true; $('fm-dd').setAttribute('aria-expanded', 'false'); if (fokus) $('fm-dd').focus(); }
-function sorotDd(i) {
-  const l = $('fm-dd-daftar'); S.fm.sorot = (i + FM_TAB.length) % FM_TAB.length;
-  FM_TAB.forEach(function (b, j) { $('fm-tab-' + b).classList.toggle('sorot', j === S.fm.sorot); });
-  const el = $('fm-tab-' + FM_TAB[S.fm.sorot]); l.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({ block: 'nearest' });
+function tutupModul() {
+  const sh = $('fm-sheet'); if (sh.hidden) return;
+  sh.classList.remove('tampil'); $('fm-sheet-latar').classList.remove('tampil');
+  document.body.classList.remove('fm-sheet-buka');
+  const selesai = function () { sh.hidden = true; $('fm-sheet-latar').hidden = true; sh.style.transform = ''; };
+  if (GERAK_MINIM) selesai(); else setTimeout(selesai, 220);
+  statusForm();
+  if (S.fm.fokusAsal) S.fm.fokusAsal.focus({ preventScroll: true });
 }
-function pilihDd(b) { tutupDd(); pilihTab(b, false, true); }
+// Batalkan: buang perubahan modul ini (dengan konfirmasi bila ada) lalu kembali ke daftar modul.
+function batalModul() {
+  if (!fmKotor(S.fm.tab)) return tutupModul();
+  konfirmasi({ ikon: 'undo', judul: 'Batalkan perubahan?', sub: 'Isian kembali ke data terakhir yang tersimpan', teks: 'Perubahan pada modul <b>' + esc(FM_LABEL[S.fm.tab]) + '</b> akan dibuang.', tombol: 'Buang Perubahan' }).then(function (ok) {
+    if (ok) { isiBagian(S.fm.tab, S.fm.data || {}); tandaiFm(); tutupModul(); }
+  });
+}
+function pasangSheet() {
+  $('fm-sheet-tutup').addEventListener('click', tutupModul);
+  $('fm-sheet-latar').addEventListener('click', tutupModul);
+  $('fm-sheet').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('modal-hapus').hidden) { e.preventDefault(); tutupModul(); return; }
+    if (e.key !== 'Tab') return;
+    // jebakan fokus agar Tab tetap di dalam sheet
+    const f = Array.from($('fm-sheet').querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  // geser ke bawah pada pegangan/kepala sheet untuk menutup (HP)
+  let y0 = null, dy = 0;
+  ['fm-sheet-pegangan', 'fm-sheet-kepala'].forEach(function (id) {
+    $(id).addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; y0 = e.touches[0].clientY; dy = 0; $('fm-sheet').classList.add('geser'); }, { passive: true });
+  });
+  document.addEventListener('touchmove', function (e) { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); $('fm-sheet').style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 === null) return;
+    y0 = null; $('fm-sheet').classList.remove('geser');
+    if (dy > 110) tutupModul(); else $('fm-sheet').style.transform = '';
+  });
+}
 function tampilKurang() {
   const el = $('fm-kurang'); if (!el || !S.fm.idKop) return;
   const h = cekFormKop(S.fm.tab, kumpulkanBagian(S.fm.tab));
   el.className = 'fm-kurang fm-kurang-' + h.st;
-  if (h.st === 'lengkap') { el.innerHTML = ik('check_circle') + '<span><b>Form ' + esc(FM_LABEL[S.fm.tab]) + ' sudah lengkap.</b></span>'; return; }
+  if (h.st === 'lengkap') { el.innerHTML = ik('check_circle') + '<span><b>Modul ' + esc(FM_LABEL[S.fm.tab]) + ' sudah lengkap.</b></span>'; return; }
   const daftar = h.kurang.slice(0, 6).map(esc).join(', ') + (h.kurang.length > 6 ? ', dan ' + (h.kurang.length - 6) + ' isian lainnya' : '');
-  el.innerHTML = ik(h.st === 'kosong' ? 'error' : 'pending') + '<span><b>' + (h.st === 'kosong' ? 'Form belum diisi.' : 'Form belum lengkap.') + '</b> ' + (h.st === 'kosong' ? esc(h.kurang[0] || '') + '.' : 'Isian yang masih kosong: ' + daftar + '.') + '</span>';
+  el.innerHTML = ik(h.st === 'kosong' ? 'error' : 'pending') + '<span><b>' + (h.st === 'kosong' ? 'Modul belum diisi.' : 'Modul belum lengkap.') + '</b> ' + (h.st === 'kosong' ? esc(h.kurang[0] || '') + '.' : 'Isian yang masih kosong: ' + daftar + '.') + '</span>';
 }
 function gantiKopForm() {
   const baru = $('fm-kop').value, lama = S.fm.idKop;
@@ -2692,7 +2745,7 @@ function gantiKopForm() {
 }
 function namaKopForm(id) { const k = S.fm.daftar.filter(function (x) { return x.ID === id; })[0]; return k ? k.NamaKKMP : 'KKMP ini'; }
 function muatFormKop(id) {
-  S.fm.idKop = id; S.fm.awal = {}; statusForm();
+  S.fm.idKop = id; S.fm.awal = {}; tutupModul(); statusForm();
   $('form-kkmp').hidden = true;
   $('fm-info').textContent = 'Memuat data...';
   const sel = $('fm-kop'); sel.disabled = true;
@@ -2703,7 +2756,7 @@ function muatFormKop(id) {
     const k = S.fm.daftar.filter(function (x) { return x.ID === id; })[0];
     if (k) { k.status = k.status || {}; FM_TAB.forEach(function (b) { k.status[b] = stTersimpan(b); }); }
     statusForm();
-    pilihTab(S.fm.tabAwal || S.fm.tab || 'pengurus', true); S.fm.tabAwal = '';
+    if (S.fm.tabAwal) { bukaModul(S.fm.tabAwal); S.fm.tabAwal = ''; }
   }).catch(function (e) { toast(e.message, true); $('fm-status').innerHTML = '<div class="gagal" role="alert">' + esc(e.message) + '</div>'; })
     .then(function () { sel.disabled = false; });
 }
@@ -2751,26 +2804,7 @@ function isiBagian(b, d) {
   hitungForm(); nomoriBaris();
 }
 // Pindah tab. Perubahan yang belum disimpan pada tab aktif ditanyakan dulu.
-function pilihTab(b, paksa, fokus) {
-  if (FM_TAB.indexOf(b) === -1) b = 'pengurus';
-  const lanjut = function () {
-    S.fm.tab = b;
-    FM_TAB.forEach(function (x) {
-      const t = $('fm-tab-' + x), aktif = x === b;
-      t.setAttribute('aria-selected', aktif ? 'true' : 'false'); t.classList.toggle('aktif', aktif);
-      $('fm-pnl-' + x).hidden = !aktif;
-    });
-    $('fm-simpan-teks').textContent = 'Simpan ' + FM_LABEL[b];
-    tandaiFm();
-    if (fokus) $('fm-dd').focus();
-  };
-  if (paksa || b === S.fm.tab || !fmKotor(S.fm.tab)) return lanjut();
-  const lama = S.fm.tab;
-  konfirmasi({ ikon: 'warning', judul: 'Tinggalkan Form ini?', sub: 'Data yang belum disimpan tidak dapat dipulihkan', teks: 'Perubahan pada Form <b>' + esc(FM_LABEL[lama]) + '</b> belum disimpan. Pilih Batal, lalu tekan Simpan untuk menyimpannya.', tombol: 'Tinggalkan' }).then(function (ok) {
-    if (!ok) return $('fm-dd').focus();
-    isiBagian(lama, S.fm.data || {}); lanjut(); $('fm-dd').focus();
-  });
-}
+function pilihTab(b) { bukaModul(b); }
 function opsiHtml(daftar, pilih, kosong) {
   return (kosong ? '<option value="">' + kosong + '</option>' : '') + daftar.map(function (v) { return '<option value="' + esc(v) + '"' + (v === pilih ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
 }
@@ -2902,7 +2936,8 @@ function hitungForm() {
 function tandaiFm() {
   const kotor = fmKotor(S.fm.tab);
   FM_TAB.forEach(function (b) { $('fm-tab-' + b).classList.toggle('fm-tab-kotor', fmKotor(b)); });
-  tampilKurang(); perbaruiDd();
+  tampilKurang(); perbaruiSheet();
+  if (!$('fm-sheet').hidden) FM_TAB.forEach(function (b) { const k = $('fm-ket-' + b); if (k && fmKotor(b)) k.textContent = 'Ada perubahan yang belum disimpan'; });
   $('fm-info').textContent = kotor ? 'Ada perubahan yang belum disimpan.' : (S.fm.infoAwal || 'Belum ada perubahan.');
   $('fm-info').classList.toggle('teks-merah', kotor);
 }
@@ -2955,7 +2990,7 @@ function simpanForm(e) {
   if (!S.fm.idKop) return toast('Pilih KKMP terlebih dahulu.', true);
   const bag = S.fm.tab, isi = kumpulkanBagian(bag);
   if (!validasiForm(bag, isi)) return;
-  if (!fmKotor(bag)) return toast('Belum ada perubahan pada Form ' + FM_LABEL[bag] + '.');
+  if (!fmKotor(bag)) return toast('Belum ada perubahan pada modul ' + FM_LABEL[bag] + '.');
   const an = bag === 'pendampingan' ? anomaliKur() : null;
   if (an && an.konfirmasi && !S.fm.lewatAnomali) {
     return konfirmasi({ ikon: 'warning', judul: 'Data KUR tidak sesuai jumlah anggota', sub: 'Periksa kembali sebelum menyimpan', teks: esc(an.teks), tombol: 'Tetap Simpan' }).then(function (ok) {
@@ -2975,9 +3010,9 @@ function simpanForm(e) {
       if (bag === 'kemitraan') k.jumlah.kemitraan = isi.kemitraan.length;
       if (bag === 'pengurus') k.jumlah.pengurus = isi.pengurus.length;
     }
-    isiOpsiKopForm(); statusForm(); tandaiFm();
+    isiOpsiKopForm(); tandaiFm(); tutupModul();
     S.ad.pdp = null; S.ad.pgr = null; S.ad.ush = null; S.ad.rwy = null; tandaiBasi();
-    toast('Form ' + FM_LABEL[bag] + ' ' + namaKopForm(d.IDKoperasi) + ' berhasil disimpan.');
+    toast('Modul ' + FM_LABEL[bag] + ' ' + namaKopForm(d.IDKoperasi) + ' berhasil disimpan.');
   }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
 }
 function resetForm() {
@@ -3046,23 +3081,10 @@ function pasangEventForm() {
   $('fm-mitra-tambah').addEventListener('click', function () { if (document.querySelectorAll('[data-baris="mitra"]').length >= 50) return toast('Maksimal 50 data kerja sama per KKMP.', true); tambahMitra(null, true); });
   $('fm-pengurus-tambah').addEventListener('click', function () { if (document.querySelectorAll('[data-baris="pengurus"]').length >= 40) return toast('Maksimal 40 data pengurus per KKMP.', true); tambahPengurus(null, true); });
   $('fm-pengurus-standar').addEventListener('click', isiStandarPengurus);
-  $('fm-reset').addEventListener('click', resetForm);
-  // Dropdown pilihan Form (listbox aksesibel: klik, panah atas/bawah, Enter, Esc)
-  $('fm-dd').addEventListener('click', function () { if ($('fm-dd-daftar').hidden) bukaDd(); else tutupDd(true); });
-  $('fm-dd').addEventListener('keydown', function (e) { if (['ArrowDown', 'ArrowUp'].indexOf(e.key) > -1) { e.preventDefault(); bukaDd(); } });
-  $('fm-dd-daftar').addEventListener('mousedown', function (e) { e.preventDefault(); });
-  $('fm-dd-daftar').addEventListener('click', function (e) { const li = e.target.closest('[data-fm-tab]'); if (li) pilihDd(li.getAttribute('data-fm-tab')); });
-  $('fm-dd-daftar').addEventListener('keydown', function (e) {
-    const i = S.fm.sorot || 0;
-    if (e.key === 'ArrowDown') { e.preventDefault(); sorotDd(i + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); sorotDd(i - 1); }
-    else if (e.key === 'Home') { e.preventDefault(); sorotDd(0); }
-    else if (e.key === 'End') { e.preventDefault(); sorotDd(FM_TAB.length - 1); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilihDd(FM_TAB[i]); }
-    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); tutupDd(true); }
-  });
-  $('fm-dd-daftar').addEventListener('focusout', function () { setTimeout(function () { if (!$('fm-dd-daftar').contains(document.activeElement) && document.activeElement !== $('fm-dd')) tutupDd(); }, 0); });
-  document.addEventListener('click', function (e) { if (!$('fm-dd-daftar').hidden && !e.target.closest('.fm-dd')) tutupDd(); });
+  $('fm-reset').addEventListener('click', batalModul);
+  // Daftar modul: ketuk untuk membuka isian modul di bottom sheet
+  document.querySelectorAll('.fm-modul-item').forEach(function (t) { t.addEventListener('click', function () { bukaModul(t.getAttribute('data-fm-tab')); }); });
+  pasangSheet();
   $('fm-keluar').addEventListener('click', keluarForm);
   $('fm-ke-admin').addEventListener('click', keAdminDariForm);
   window.addEventListener('beforeunload', function (e) { if (!$('app-form').hidden && fmKotor()) { e.preventDefault(); e.returnValue = ''; } });
@@ -4654,7 +4676,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.08-1';
+const VERSI_UI = '2026.12.09-1';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }
