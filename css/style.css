@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.09-6'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.09-7'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -134,7 +134,7 @@ abbr[title] { text-decoration: none; color: var(--merah-teks); }
 .h-sec { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: -.025em; color: var(--teks); }
 .h-kartu { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; color: var(--teks); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .h-kecil { font-size: 16px; line-height: 1.4; font-weight: 700; color: var(--teks); display: flex; align-items: center; gap: 8px; }
-.lead { font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; color: var(--teks-2); max-width: 68ch; }
+.lead { font-size: clamp(14px, 1.05vw, 15.5px); line-height: 1.6; color: var(--teks-2); max-width: 70ch; } /* keterangan di bawah judul halaman: lebih kecil agar proporsional */
 .label { font-size: 14px; font-weight: 600; color: var(--teks-2); }
 .label-mini { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teks-3); }
 .bantuan { font-size: 13px; color: var(--teks-3); }
