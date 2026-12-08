@@ -43,7 +43,7 @@ function parameterUrl() {
 }
 function catatRiwayat(st) {
   if (MODE_API) {
-    const dasar = diHalamanForm() ? '/' : '';
+    const dasar = diHalamanForm() ? location.pathname.replace(/form\/?$/, '') : '';
     const q = st.hal && st.hal !== 'beranda' ? dasar + '?hal=' + encodeURIComponent(st.hal) + (st.id ? '&id=' + encodeURIComponent(st.id) : '') : (dasar || location.pathname);
     try { history.pushState(st, '', q); } catch (e) { /* abaikan */ }
   } else if (google.script.history) google.script.history.push(st, st);
@@ -361,9 +361,24 @@ const TEKS_TUJUAN_LOGIN = {
   ekspor: '<b>Silakan login terlebih dahulu untuk mengakses dan mengunduh data rekapitulasi koperasi.</b> Unduhan dilanjutkan otomatis setelah berhasil masuk.',
   form: '<b>Form Input Data KKMP bersifat privat.</b> Masuk dengan akun Pendamping atau Admin untuk mengisi data usaha, pendampingan, kerja sama, dan pengurus.'
 };
+// Halaman login Form Input memakai judul & keterangan sendiri (bukan judul Panel Administrasi website).
+const TEKS_LOGIN = {};
+function teksLoginForm(aktif) {
+  const ids = ['login-h1', 'login-poin', 'login-eyebrow', 'login-h2', 'login-sub'];
+  if (!TEKS_LOGIN.asli) { TEKS_LOGIN.asli = {}; ids.forEach(function (id) { TEKS_LOGIN.asli[id] = $(id).innerHTML; }); TEKS_LOGIN.judul = document.title; }
+  const f = {
+    'login-h1': 'Form Input Data <span class="teks-putih-redup">KKMP Kota Ternate</span>',
+    'login-poin': '<li>' + ik('check_circle') + 'Akta, pengurus, dan jenis usaha</li><li>' + ik('check_circle') + 'Pengajuan KUR dan bantuan sarana usaha</li><li>' + ik('check_circle') + 'Kerja sama dan kemitraan</li>',
+    'login-eyebrow': 'Form Privat · Pendamping', 'login-h2': 'Masuk ke Form Input',
+    'login-sub': 'Masukkan akun Pendamping atau Admin untuk mengisi data KKMP.'
+  };
+  ids.forEach(function (id) { $(id).innerHTML = aktif ? f[id] : TEKS_LOGIN.asli[id]; });
+  document.title = aktif ? 'Form Input Data KKMP — Login' : TEKS_LOGIN.judul;
+}
 function tandaTujuanLogin() {
   const t = S.tujuanLogin || '', jenis = /^verval-/.test(t) ? 'verval' : t === 'ekspor-koperasi' ? 'ekspor' : t === 'form' ? 'form' : '';
   $('login-tujuan').hidden = !jenis;
+  teksLoginForm(jenis === 'form');
   if (jenis) $('login-tujuan-teks').innerHTML = TEKS_TUJUAN_LOGIN[jenis];
 }
 function sesiHabis() {
@@ -2561,6 +2576,12 @@ function cekFormKop(b, d) {
 const FM_RP = ['fu-transaksi', 'fu-pokok', 'fu-wajib'];
 const FM_STANDAR = ['Ketua', 'Wakil Ketua Bidang Usaha', 'Wakil Ketua Bidang Anggota', 'Sekretaris', 'Bendahara', 'Ketua Pengawas', 'Anggota Pengawas', 'Anggota Pengawas'];
 function diHalamanForm() { return /\/form\/?$/.test(location.pathname); }
+// Form Input memakai alamat sendiri (/form); alamat utama (/) tetap untuk website portal.
+function keAlamatForm() {
+  if (!MODE_API || diHalamanForm()) return;
+  const dasar = location.pathname.replace(/[^/]*$/, '');
+  try { history.replaceState({ hal: 'form' }, '', dasar + 'form'); } catch (e) { /* abaikan */ }
+}
 function digitFm(v) { return String(v === null || v === undefined ? '' : v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
 function rpFm(v) { const d = digitFm(v); return d ? Number(d).toLocaleString('id-ID') : ''; }
 function fmKotor(b) {
@@ -2571,13 +2592,14 @@ function catatAwal(b) { (b ? [b] : FM_TAB).forEach(function (x) { S.fm.awal[x] =
 // Masuk ke form: wajib login. Tanpa sesi → layar login dengan tujuan 'form'.
 function bukaForm(idKop) {
   S.fm.pilih = idKop || S.fm.pilih || '';
+  keAlamatForm();
   if (!S.token) return bukaLogin('form');
   masukForm();
 }
 function masukForm() {
   S.tujuanLogin = ''; $('login-tujuan').hidden = true;
   tampilApp('form');
-  if (MODE_API && !diHalamanForm() && parameterUrl().hal !== 'form') { try { history.replaceState({ hal: 'form' }, '', '?hal=form'); } catch (e) { /* abaikan */ } }
+  keAlamatForm();
   return muatFormDaftar();
 }
 function muatFormDaftar() {
@@ -4632,7 +4654,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.07-17';
+const VERSI_UI = '2026.12.08-1';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="kkmp-versi" content="2026.12.07-17">
+  <meta name="kkmp-versi" content="2026.12.08-1">
   <title>Portal Monitoring KKMP Kota Ternate</title>
   <!-- OG:MULAI -->
   <meta name="description" content="Informasi dan pemantauan perkembangan Koperasi Kelurahan Merah Putih (KKMP) hasil pendampingan PMO Kota Ternate.">
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=add,add_a_photo,add_circle,add_task,analytics,apartment,arrow_back,assignment,attach_file,auto_awesome,badge,bar_chart,block,calendar_today,call,cancel,chat,chat_bubble,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_upload,construction,contact_support,content_copy,dark_mode,delete,delete_forever,description,donut_large,download,draft,drafts,edit,error,event,expand_more,fact_check,feed,filter_alt_off,folder,folder_open,format_bold,format_italic,format_list_bulleted,gavel,groups,history,history_edu,home,hub,image,image_not_supported,info,insert_chart,insights,language,light_mode,lightbulb,link,location_city,location_on,lock,login,logout,mail,manage_accounts,map,mark_email_unread,menu,menu_book,monitoring,newspaper,off,open_in_full,open_in_new,password,pending,person,person_add,photo_camera,photo_library,picture_as_pdf,policy,polite,print,priority_high,progress_activity,public,refresh,reply,rule,save,schedule,search,send,settings,share,share_location,smart_display,smart_toy,space_dashboard,star,sticky_note_2,store,storefront,support_agent,sync,table_view,task_alt,thumb_up,tune,undo,upload_file,url,verified,verified_user,view_carousel,visibility,visibility_off,warning,workspace_premium&display=block">
-  <link rel="stylesheet" href="css/style.css?v=2026.12.07-17">
+  <link rel="stylesheet" href="css/style.css?v=2026.12.08-1">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -747,8 +747,8 @@
     <div class="login-kiri-isi">
       <div class="merek merek-terang"><img class="merek-logo merek-logo-besar" src="img/logo.png" alt="Logo resmi KKMP Kota Ternate"><span class="merek-teks"><span class="merek-judul">KOPKEL <b>MERAH PUTIH</b></span><span class="merek-sub">Pemerintah Kota Ternate · Diskop UKM</span></span></div>
       <div>
-        <h1 class="h-hero login-judul">Panel Administrasi <span class="teks-putih-redup">Portal Monitoring KKMP</span></h1>
-        <ul class="login-poin">
+        <h1 class="h-hero login-judul" id="login-h1">Panel Administrasi <span class="teks-putih-redup">Portal Monitoring KKMP</span></h1>
+        <ul class="login-poin" id="login-poin">
           <li><span class="ik" aria-hidden="true">check_circle</span>Data koperasi terpusat</li>
           <li><span class="ik" aria-hidden="true">check_circle</span>Pantau RAT dan pembangunan gerai</li>
           <li><span class="ik" aria-hidden="true">check_circle</span>Konten portal terkelola</li>
@@ -763,9 +763,9 @@
       <button class="btn btn-ikon btn-hantu btn-tema" type="button" data-tema-toggle title="Ganti mode tampilan"><span class="ik ik-gelap" aria-hidden="true">light_mode</span><span class="ik ik-terang" aria-hidden="true">dark_mode</span><span class="sr">Ganti mode terang atau gelap</span></button>
     </div>
     <div class="login-form-wrap">
-      <span class="eyebrow">Akses Pengelola</span>
+      <span class="eyebrow" id="login-eyebrow">Akses Pengelola</span>
       <h2 class="h-hal" id="login-h2">Masuk ke Sistem</h2>
-      <p class="teks-redup">Masukkan kredensial akun administrator PMO Kota Ternate.</p>
+      <p class="teks-redup" id="login-sub">Masukkan kredensial akun administrator PMO Kota Ternate.</p>
       <p class="login-tujuan" id="login-tujuan" hidden><svg class="ik-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="login-tujuan-teks"><b>Hasil Verval bersifat terbatas.</b> Masuk sebagai Admin, Petugas Verval, atau Akses Monitoring untuk melihat hasil pemeriksaan.</span></p>
       <form class="tumpuk" id="form-login" novalidate>
         <div class="medan"><label class="label" for="login-user">Username</label>
@@ -2067,6 +2067,6 @@
 <!-- ===== AKHIR BLOK: TOAST ===== -->
 
 <script src="js/config.js"></script>
-<script src="js/app.js?v=2026.12.07-17"></script>
+<script src="js/app.js?v=2026.12.08-1"></script>
 </body>
 </html>
