@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.09-7'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.21-1'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -1580,4 +1580,18 @@ body.fm-sheet-buka { overflow: hidden; }
   .fm-sheet-kaki .vf-aksi-kanan .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .fm-sheet, .fm-sheet-latar { transition: none; } }
+/* Modul 2: produk usaha (Produk Utama / Produk Lokal) */
+.fm-produk-wadah { display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--garis); }
+.fm-produk-wadah .label { display: block; margin-bottom: 2px; }
+.fm-produk-wadah .bantuan { margin: 0; }
+.fm-produk-lama { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 9px 12px; border: 1px dashed var(--garis-kuat, var(--garis)); border-radius: 12px; font-size: 13px; color: var(--teks-2); }
+.fm-produk-lama[hidden] { display: none; }
+.fm-produk-lama .ik { font-size: 18px; color: var(--biru); flex: none; }
+.fm-grid-produk { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.fm-kapasitas-isi { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; }
+@media (min-width: 640px) { .fm-grid-produk { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .fm-grid-produk .fm-kapasitas { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .fm-grid-produk { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, 1.4fr); } .fm-grid-produk .fm-kapasitas { grid-column: auto; } }
+.sel-produk-grup + .sel-produk-grup { margin-top: 8px; }
+.sel-produk-kat { display: inline-block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--teks-3); }
+.tabel td.sel-jenis { min-width: 220px; }
 /* ===== AKHIR BLOK: FORM_INPUT_KKMP ===== */
