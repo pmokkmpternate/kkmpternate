@@ -2578,7 +2578,7 @@ function cekFormKop(b, d) {
     if (d.tanpaKemitraan) return { st: 'lengkap', kurang: [] }; // dinyatakan belum memiliki kerja sama
     const r = d.kemitraan || [];
     if (!r.length) return kosong('Belum ada kerja sama yang dicatat. Centang "Tidak ada kerja sama" bila KKMP ini belum bermitra');
-    baris(r, [['PihakMitra', 'Pihak/mitra'], ['BidangKerjaSama', 'Bidang kerja sama'], ['BentukKerjaSama', 'Bentuk kerja sama'], ['StatusKerjaSama', 'Status kerja sama']], 'Kerja sama');
+    baris(r, [['PihakMitra', 'Pihak/mitra'], ['BidangKerjaSama', 'Bidang kerja sama'], ['Komoditas', 'Komoditas'], ['JumlahPenyediaan', 'Total penyediaan'], ['SatuanPenyediaan', 'Satuan penyediaan'], ['JangkaWaktu', 'Jangka waktu'], ['StatusKerjaSama', 'Status kerja sama']], 'Kerja sama');
   } else {
     const a = d.akta || {}, g = d.pengurus || [];
     if (!isi(a.TanggalAkta) && !isi(a.NomorAkta) && !g.length) return kosong('Akta pendirian dan pengurus belum diisi');
@@ -2623,6 +2623,11 @@ function muatFormDaftar() {
   return panggil('formDaftarKkmp').then(function (d) {
     S.fm.daftar = d.kkmp || []; S.fm.meta = d;
     S.peranForm = d.pengguna.role;
+    [['dl-pihak', d.mitraTersimpan], ['dl-bidang', d.bidangTersimpan], ['dl-komoditas', d.komoditasTersimpan]].forEach(function (x) {
+      const dl = $(x[0]); if (!dl || !x[1]) return;
+      const ada = Array.from(dl.options).map(function (o) { return o.value.toLowerCase(); });
+      x[1].forEach(function (v) { if (ada.indexOf(v.toLowerCase()) === -1) { const o = document.createElement('option'); o.value = v; dl.appendChild(o); ada.push(v.toLowerCase()); } });
+    });
     $('fm-nama').textContent = d.pengguna.nama; $('fm-role').textContent = d.pengguna.role === 'Admin' ? 'Pengelola Sektor' : d.pengguna.role;
     $('fm-ke-admin').hidden = d.pengguna.role !== 'Admin';
     const kec = Array.from(new Set(S.fm.daftar.map(function (k) { return k.Kecamatan; })));
@@ -2836,11 +2841,16 @@ function tambahMitra(m, fokus) {
   m = m || {}; const n = ++S.fm.n, id = 'fm-m' + n;
   const el = document.createElement('div'); el.className = 'fm-baris'; el.setAttribute('data-baris', 'mitra');
   el.innerHTML = '<div class="fm-baris-kepala"><b class="fm-baris-judul">Kerja sama</b><button type="button" class="btn btn-ikon btn-hantu btn-kecil teks-merah" data-hapus-baris>' + ik('delete') + '<span class="sr">Hapus baris kerja sama</span></button></div>' +
-    '<div class="fm-grid-4">' +
+    '<div class="fm-grid-mitra">' +
     medanFm(id + '-pihak', 'Pihak/mitra kerja sama', '<input class="input" id="' + id + '-pihak" data-k="PihakMitra" data-saran="dl-pihak" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(m.PihakMitra || '') + '" autocomplete="off">') +
     medanFm(id + '-bidang', 'Bidang kerja sama', '<input class="input" id="' + id + '-bidang" data-k="BidangKerjaSama" data-saran="dl-bidang" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(m.BidangKerjaSama || '') + '" autocomplete="off">') +
-    medanFm(id + '-bentuk', 'Bentuk kerja sama', '<input class="input" id="' + id + '-bentuk" data-k="BentukKerjaSama" maxlength="200" value="' + esc(m.BentukKerjaSama || '') + '" placeholder="Contoh: Kerja sama pasokan barang">') +
     medanFm(id + '-status', 'Status kerja sama', '<select class="input" id="' + id + '-status" data-k="StatusKerjaSama">' + opsiHtml(S.fm.meta.statusKemitraan || [], m.StatusKerjaSama || '', 'Pilih status') + '</select>') +
+    medanFm(id + '-kom', 'Komoditas', '<input class="input" id="' + id + '-kom" data-k="Komoditas" data-saran="dl-komoditas" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="150" value="' + esc(m.Komoditas || m.BentukKerjaSama || '') + '" placeholder="Contoh: Beras" autocomplete="off">') +
+    '<div class="medan fm-kapasitas"><span class="label" id="' + id + '-tot-label">Total penyediaan (perkiraan)</span><div class="fm-kapasitas-isi" role="group" aria-labelledby="' + id + '-tot-label">' +
+      '<input class="input tc fm-desimal" id="' + id + '-jml" data-k="JumlahPenyediaan" type="text" inputmode="decimal" maxlength="12" value="' + esc(String(m.JumlahPenyediaan || '').replace('.', ',')) + '" placeholder="0" aria-label="Jumlah total penyediaan">' +
+      '<input class="input" id="' + id + '-sat" data-k="SatuanPenyediaan" data-saran="dl-satuan-mitra" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="30" value="' + esc(m.SatuanPenyediaan || '') + '" placeholder="Satuan" autocomplete="off" aria-label="Satuan total penyediaan">' +
+    '</div></div>' +
+    medanFm(id + '-waktu', 'Jangka waktu penyediaan', '<input class="input" id="' + id + '-waktu" data-k="JangkaWaktu" data-saran="dl-jangka" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="60" value="' + esc(m.JangkaWaktu || '') + '" placeholder="Contoh: Setiap Hari" autocomplete="off">') +
     '</div>';
   $('fm-mitra').appendChild(el); nomoriBaris();
   if (fokus) $(id + '-pihak').focus();
@@ -2921,7 +2931,8 @@ function nomoriBaris() {
     b.querySelector('[data-hapus-baris] .sr').textContent = 'Hapus bantuan ' + (i + 1);
   });
   document.querySelectorAll('[data-baris="mitra"]').forEach(function (b, i) {
-    b.querySelector('.fm-baris-judul').textContent = 'Kerja sama ' + (i + 1);
+    const p = b.querySelector('[data-k="PihakMitra"]').value.trim(), k = b.querySelector('[data-k="Komoditas"]').value.trim();
+    b.querySelector('.fm-baris-judul').textContent = 'Kerja sama ' + (i + 1) + (p ? ' · ' + p : '') + (k ? ' — ' + k : '');
     b.querySelector('[data-hapus-baris] .sr').textContent = 'Hapus kerja sama ' + (i + 1);
   });
   // Judul baris pengurus memakai jabatannya (mis. "Pengurus Inti · Ketua", "Pengawas · Anggota Pengawas 2")
@@ -2945,7 +2956,7 @@ function kumpulkanBagian(b) {
   if (b === 'usaha') return { produk: barisData('produk').filter(function (x) { return x.NamaProduk || x.Kapasitas || x.Satuan; }), usaha: { RekapTransaksi: dg('fu-transaksi'), SimpananPokok: dg('fu-pokok'), SimpananWajib: dg('fu-wajib'), AnggotaL: dg('fu-l'), AnggotaP: dg('fu-p'), JumlahPengurus: dg('fu-pengurus'), JumlahPengawas: dg('fu-pengawas') } };
   if (b === 'pendampingan') { const t = $('fm-tanpa-kur').checked; return { tanpaKUR: t, pendampingan: t ? { KURTotal: '0', KURProses: '0', KURDisetujui: '0', KURDitolak: '0' } : { KURTotal: dg('fp-kur-total'), KURProses: dg('fp-kur-proses'), KURDisetujui: dg('fp-kur-setuju'), KURDitolak: dg('fp-kur-tolak') } }; }
   if (b === 'bantuan') { const t = $('fm-tanpa-bantuan').checked; return { tanpaBantuan: t, bantuan: t ? [] : barisData('bantuan').filter(function (x) { return x.JenisBantuan || x.SumberBantuan || x.JumlahAnggota; }) }; }
-  if (b === 'kemitraan') return { tanpaKemitraan: $('fm-tanpa-mitra').checked, kemitraan: $('fm-tanpa-mitra').checked ? [] : barisData('mitra').filter(function (m) { return m.PihakMitra || m.BidangKerjaSama || m.BentukKerjaSama; }) };
+  if (b === 'kemitraan') return { tanpaKemitraan: $('fm-tanpa-mitra').checked, kemitraan: $('fm-tanpa-mitra').checked ? [] : barisData('mitra').filter(function (m) { return m.PihakMitra || m.BidangKerjaSama || m.Komoditas || m.JumlahPenyediaan || m.JangkaWaktu; }) };
   return { akta: { TanggalAkta: v('fa-tgl'), NomorAkta: v('fa-nomor') }, pengurus: barisData('pengurus').filter(function (g) { return g.NamaLengkap || g.NomorHP || g.Email; }) };
 }
 // Anomali KUR: total pengajuan dibandingkan jumlah anggota pada Form 2 (Jenis Usaha).
@@ -3034,7 +3045,16 @@ function validasiMitra() {
   const mb = Array.from(document.querySelectorAll('[data-baris="mitra"]'));
   for (let i = 0; i < mb.length; i++) {
     const g = function (k) { return mb[i].querySelector('[data-k="' + k + '"]'); };
-    if (!g('PihakMitra').value.trim() && (g('BidangKerjaSama').value.trim() || g('BentukKerjaSama').value.trim())) return galatFm(g('PihakMitra'), 'Pihak/mitra pada kerja sama ' + (i + 1) + ' wajib diisi.');
+    const v = function (k) { return g(k).value.trim(); }, no = ' pada kerja sama ' + (i + 1);
+    if (!(v('PihakMitra') || v('BidangKerjaSama') || v('Komoditas') || v('JumlahPenyediaan') || v('JangkaWaktu'))) continue;
+    if (!v('PihakMitra')) return galatFm(g('PihakMitra'), 'Pihak/mitra' + no + ' wajib diisi.');
+    if (!v('BidangKerjaSama')) return galatFm(g('BidangKerjaSama'), 'Bidang kerja sama' + no + ' wajib diisi.');
+    if (!v('Komoditas')) return galatFm(g('Komoditas'), 'Komoditas' + no + ' wajib diisi.');
+    const jml = v('JumlahPenyediaan').replace(',', '.');
+    if (jml && (!/^\d+(\.\d+)?$/.test(jml) || !(Number(jml) > 0))) return galatFm(g('JumlahPenyediaan'), 'Total penyediaan' + no + ' harus berupa angka lebih dari 0.');
+    if (jml && !v('SatuanPenyediaan')) return galatFm(g('SatuanPenyediaan'), 'Satuan total penyediaan' + no + ' wajib diisi (contoh: kg, ton).');
+    if (!jml && v('SatuanPenyediaan')) return galatFm(g('JumlahPenyediaan'), 'Jumlah total penyediaan' + no + ' wajib diisi.');
+    if (!g('StatusKerjaSama').value) return galatFm(g('StatusKerjaSama'), 'Status kerja sama' + no + ' wajib dipilih.');
   }
   return true;
 }
@@ -3128,7 +3148,7 @@ function pasangEventForm() {
       const pos = t.closest('.fm-baris').querySelector('[data-k="Posisi"]');
       pos.innerHTML = opsiHtml((S.fm.meta.posisi || {})[t.value] || [], '');
     }
-    if (['KategoriJabatan', 'Posisi', 'JenisBantuan', 'KategoriProduk', 'NamaProduk'].indexOf(t.getAttribute('data-k')) > -1) nomoriBaris();
+    if (['KategoriJabatan', 'Posisi', 'JenisBantuan', 'KategoriProduk', 'NamaProduk', 'PihakMitra', 'Komoditas'].indexOf(t.getAttribute('data-k')) > -1) nomoriBaris();
     hitungForm();
     tandaiFm();
   });
@@ -3182,14 +3202,14 @@ function renderPdp() {
     if (isi === 'ada' && !r.AdaData) return false;
     if (isi === 'belum' && r.AdaData) return false;
     if (!q) return true;
-    return [r.NamaKKMP, r.Kelurahan, r.Kecamatan, r.JenisBantuan, r.SumberBantuan].concat((r.bantuan || []).map(function (x) { return x.JenisBantuan + ' ' + x.SumberBantuan; })).concat(r.kemitraan.map(function (m) { return m.PihakMitra + ' ' + m.BidangKerjaSama + ' ' + m.BentukKerjaSama; })).join(' ').toLowerCase().indexOf(q) > -1;
+    return [r.NamaKKMP, r.Kelurahan, r.Kecamatan, r.JenisBantuan, r.SumberBantuan].concat((r.bantuan || []).map(function (x) { return x.JenisBantuan + ' ' + x.SumberBantuan; })).concat(r.kemitraan.map(function (m) { return m.PihakMitra + ' ' + m.BidangKerjaSama + ' ' + (m.Komoditas || ''); })).join(' ').toLowerCase().indexOf(q) > -1;
   });
   batasHal(st, rows.length, st.per);
   const awal = (st.hal - 1) * st.per, admin = S.peran === 'Admin';
   $('pdp-body').innerHTML = rows.length ? irisan(rows, st.hal, st.per).map(function (r, i) {
     const mitra = r.TanpaKemitraan ? '<span class="teks-redup">Tidak ada kerja sama</span>' : r.kemitraan.length ? '<ul class="fm-sel-daftar">' + r.kemitraan.map(function (m) {
       return '<li><b>' + esc(m.PihakMitra) + '</b>' + (m.BidangKerjaSama ? ' · ' + esc(m.BidangKerjaSama) : '') + (m.StatusKerjaSama ? ' ' + lencana(m.StatusKerjaSama, KELAS_STATUS_MITRA[m.StatusKerjaSama] || 'ln-netral') : '') +
-        (m.BentukKerjaSama ? '<span class="sel-sub">' + esc(m.BentukKerjaSama) + '</span>' : '') + '</li>';
+        (m.Komoditas ? '<span class="sel-sub">' + esc(m.Komoditas) + (m.JumlahPenyediaan ? ' · ' + esc(String(m.JumlahPenyediaan).replace('.', ',')) + ' ' + esc(m.SatuanPenyediaan || '') : '') + (m.JangkaWaktu ? ' · ' + esc(m.JangkaWaktu) : '') + '</span>' : '') + '</li>';
     }).join('') + '</ul>' : '<span class="teks-redup">–</span>';
     return '<tr><td class="sel-no">' + (awal + i + 1) + '</td><td class="sel-utama nowrap">' + esc(r.NamaKKMP) + '<span class="sel-sub">' + esc(r.Kecamatan) + '</span></td>' +
       '<td class="tc">' + sel0(r.TotalAnggota === '' ? '' : angka(r.TotalAnggota)) + '</td><td class="tc">' + sel0(r.KURTotal) + '</td><td class="tc">' + sel0(r.KURProses) + '</td><td class="tc">' + sel0(r.KURDisetujui) + '</td><td class="tc">' + sel0(r.KURDitolak) + '</td>' +
@@ -3251,8 +3271,8 @@ function eksporPdpXlsx(btn) {
   panggil('eksporPendampingan').then(function (d) {
     const baris = {}, n0 = function (v) { return v === '' || v === null || v === undefined ? '' : Number(v); };
     baris[2] = { tinggi: 17.5, sel: [{ k: 1, v: d.judul, s: 1 }] };
-    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Total\nAnggota', 'Jumlah Anggota Mengajukan\nKredit Usaha Rakyat (KUR)', '', '', '', '', 'Jumlah Anggota Mendapatkan\nBantuan Sarana Usaha / Alat', '', '', '', 'Data Kerja Sama dan Kemitraan KKMP', '', '', ''];
-    const h2 = ['', '', '', '', '', 'Total Pengajuan', 'Dalam Proses', 'Disetujui', 'Ditolak', 'Tingkat Persetujuan (%)', 'Jenis\nBantuan', 'Sumber', 'Bantuan\nSarana Usaha (Anggota)', 'Bantuan\nPeralatan Usaha\n(Anggota)', 'Pihak/Mitra Kerja Sama', 'Bidang Kerja Sama', 'Bentuk Kerja Sama', 'Status Kerja Sama'];
+    const h1 = ['No', 'Kecamatan', 'Kelurahan', 'Nama KKMP', 'Total\nAnggota', 'Jumlah Anggota Mengajukan\nKredit Usaha Rakyat (KUR)', '', '', '', '', 'Jumlah Anggota Mendapatkan\nBantuan Sarana Usaha / Alat', '', '', '', 'Data Kerja Sama dan Kemitraan KKMP', '', '', '', '', ''];
+    const h2 = ['', '', '', '', '', 'Total Pengajuan', 'Dalam Proses', 'Disetujui', 'Ditolak', 'Tingkat Persetujuan (%)', 'Jenis\nBantuan', 'Sumber', 'Bantuan\nSarana Usaha (Anggota)', 'Bantuan\nPeralatan Usaha\n(Anggota)', 'Pihak/Mitra Kerja Sama', 'Bidang Kerja Sama', 'Komoditas', 'Total Penyediaan\n(Perkiraan)', 'Jangka Waktu\nPenyediaan', 'Status Kerja Sama'];
     baris[4] = { tinggi: 28, sel: h1.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
     baris[5] = { tinggi: 40.5, sel: h2.map(function (v, i) { return { k: i + 1, v: v, s: 2 }; }) };
     let r0 = 6;
@@ -3262,7 +3282,7 @@ function eksporPdpXlsx(btn) {
       for (let j = 0; j < n; j++) {
         const m = r.kemitraan[j] || {}, x = bt[j];
         const sel = [{ k: 2, v: r.Kecamatan, s: 8 }, { k: 3, v: r.Kelurahan, s: 8 }, { k: 4, v: r.NamaKKMP, s: 8 },
-          { k: 15, v: m.PihakMitra || (j === 0 && r.TanpaKemitraan ? 'Tidak ada kerja sama' : ''), s: 8 }, { k: 16, v: m.BidangKerjaSama || '', s: 8 }, { k: 17, v: m.BentukKerjaSama || '', s: 4 }, { k: 18, v: m.StatusKerjaSama || '', s: 3 }];
+          { k: 15, v: m.PihakMitra || (j === 0 && r.TanpaKemitraan ? 'Tidak ada kerja sama' : ''), s: 8 }, { k: 16, v: m.BidangKerjaSama || '', s: 8 }, { k: 17, v: m.Komoditas || '', s: 4 }, { k: 18, v: m.JumlahPenyediaan ? String(m.JumlahPenyediaan).replace('.', ',') + ' ' + (m.SatuanPenyediaan || '') : '', s: 3 }, { k: 19, v: m.JangkaWaktu || '', s: 3 }, { k: 20, v: m.StatusKerjaSama || '', s: 3 }];
         if (j === 0) {
           sel.push({ k: 1, v: i + 1, t: 'n', s: 3 });
           [['TotalAnggota', 5], ['KURTotal', 6], ['KURProses', 7], ['KURDisetujui', 8], ['KURDitolak', 9], ['TingkatPersetujuan', 10]].forEach(function (y) {
@@ -3283,8 +3303,8 @@ function eksporPdpXlsx(btn) {
         baris[r0++] = { tinggi: 20, sel: sel };
       }
     });
-    const lembar = { nama: 'PENDAMPINGAN', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 12, 13.63, 13.63, 13.63, 13.63, 14, 22, 18, 14, 17.63, 16.82, 24.82, 27.82, 13.63],
-      gabung: ['B2:S2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:K4', 'L4:O4', 'P4:S4'], baris: baris };
+    const lembar = { nama: 'PENDAMPINGAN', zoom: 85, beku: 5, kolom: [3.82, 5.5, 19.82, 19.82, 26.82, 12, 13.63, 13.63, 13.63, 13.63, 14, 22, 18, 14, 17.63, 16.82, 24.82, 20, 16, 16, 13.63],
+      gabung: ['B2:U2', 'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:K4', 'L4:O4', 'P4:U4'], baris: baris };
     unduhBlob(XLSX_MINI.buat([lembar]), d.nama);
     toast('Data pendampingan ' + d.rows.length + ' KKMP diunduh (' + d.nama + ').');
   }).catch(function (err) { toast(err.message, true); }).then(function () { sibuk(btn, false); });
@@ -4754,7 +4774,7 @@ function pasangEvent() {
 
 
 // ===== BLOK: MULAI =====
-const VERSI_UI = '2026.12.21-1';
+const VERSI_UI = '2026.12.21-2';
 // Peringatan yang terlihat bila aplikasi gagal dimuat (mis. file Index/Style/Script/Code tidak sinkron setelah ditempel).
 function tampilGalatMuat(pesan) {
   if (document.getElementById('galat-muat')) { document.getElementById('galat-muat-teks').innerHTML += '<br>' + pesan; return; }

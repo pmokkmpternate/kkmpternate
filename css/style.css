@@ -9,7 +9,7 @@
   --cepat: .18s cubic-bezier(.2, .7, .3, 1);
   --halus: .45s cubic-bezier(.2, .7, .3, 1);
   --nav-h: 72px;
-  --kkmp-versi: '2026.12.21-1'; /* penanda versi file Style */
+  --kkmp-versi: '2026.12.21-2'; /* penanda versi file Style */
 }
 :root, [data-tema="gelap"] {
   color-scheme: dark;
@@ -1594,4 +1594,8 @@ body.fm-sheet-buka { overflow: hidden; }
 .sel-produk-grup + .sel-produk-grup { margin-top: 8px; }
 .sel-produk-kat { display: inline-block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--teks-3); }
 .tabel td.sel-jenis { min-width: 220px; }
+/* Modul 5: 6 isian per kerja sama — 1 kolom (HP), 2 kolom (tablet), 3 kolom × 2 baris (desktop) */
+.fm-grid-mitra { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .fm-grid-mitra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .fm-grid-mitra { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* ===== AKHIR BLOK: FORM_INPUT_KKMP ===== */
